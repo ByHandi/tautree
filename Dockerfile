@@ -7,7 +7,7 @@
 # reproducible; Dependabot bumps minor/patch releases monthly. Keep the tag
 # literal: Dependabot can't read a tag from an ARG.
 # ---------------------------------------------------------------------------
-FROM node:24.22.2-alpine AS base
+FROM node:24.22.3-alpine AS base
 RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
