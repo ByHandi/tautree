@@ -33,6 +33,7 @@ Kebanyakan tool link-in-bio itu SaaS tertutup: halaman, analytics, dan audiens l
 - **Link power-ups** — reorder drag-and-drop, header/divider, scheduling (live/expired), embed YouTube/Spotify, thumbnail kustom, featured/pinned link
 - **Tampilan** — 6 tema preset + custom color, font picker, button shape/fill
 - **Social** — auto-detect ikon 17 platform, social icon row di header, share + QR code, vCard "Save contact" (opt-in)
+- **Domain sendiri** — user bisa menampilkan halamannya di domain miliknya, diverifikasi lewat DNS (opt-in per instance)
 - **Analytics** — total clicks, tren 30 hari, top sources, device breakdown, custom date range, export CSV
 - **Admin** — panel `/admin` (list/cari user, suspend, hapus link/user), seed admin dari `ADMIN_EMAIL`
 
@@ -122,6 +123,36 @@ Tautree berjalan di produksi lewat [Coolify](https://coolify.io):
 2. Tambahkan environment variable dari `.env.example` (minimal `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_APP_URL`, `AUTH_TRUST_HOST=true`, dan satu provider login).
 3. Deploy. Coolify mengurus TLS; migrasi jalan saat container start.
 
+### Domain sendiri (custom domain)
+
+User bisa menampilkan halamannya di domain miliknya (satu per user, diverifikasi lewat record DNS TXT). Default-nya mati:
+
+1. Set `CUSTOM_DOMAINS_ENABLED=true`, dan pastikan `NEXT_PUBLIC_APP_URL` sama dengan alamat yang dipakai untuk membuka aplikasi. Domain lain dianggap custom domain dan hanya menampilkan halaman publik.
+2. Atur reverse proxy supaya meneruskan dan menerbitkan sertifikat untuk domain itu:
+   - **Coolify (Traefik, proxy bawaan):** setelah user memverifikasi domain, tambahkan `https://domain-user.com` ke **Domains** di aplikasi lalu redeploy. Tiap domain ditambahkan manual.
+   - **Caddy:** sertifikat bisa terbit otomatis. `/api/domains/check` hanya menyetujui domain yang sudah terverifikasi:
+
+```caddyfile
+{
+  on_demand_tls {
+    ask http://localhost:3000/api/domains/check
+  }
+}
+
+your-domain.com {
+  reverse_proxy localhost:3000
+}
+
+https:// {
+  tls {
+    on_demand
+  }
+  reverse_proxy localhost:3000
+}
+```
+
+Proxy harus meneruskan header `Host` asli (Traefik dan Caddy sudah begitu secara default).
+
 ### Checklist produksi
 
 - [ ] `AUTH_SECRET` diisi nilai acak yang kuat (`npx auth secret`)
@@ -141,12 +172,12 @@ app/
   onboarding/             # pilih username
   (dashboard)/dashboard/  # dashboard (links, analytics, profile, appearance)
   admin/                  # panel admin
-  api/                    # auth, r/[id] redirect+klik, v/[id] view, qr/[username], vcard/[username], username
+  api/                    # auth, r/[id] redirect+klik, v/[id] view, qr/[username], vcard/[username], domains/check, username
 components/
   ui/                     # komponen shadcn + Icon (DynamicIcon) + form wrapper (Input*)
   app-sidebar.tsx · logo.tsx · social-icon.tsx · qr-card.tsx · share-button.tsx
 lib/                      # logika domain + unit test (links, profile, analytics, social,
-                          # embed, fonts, button-style, themes, rate-limit, username, vcard, admin)
+                          # embed, fonts, button-style, themes, rate-limit, username, vcard, custom-domain, admin)
 prisma/                   # schema.prisma + migrations + seed.ts
 brand/                    # aset brand mark (SVG)
 ```

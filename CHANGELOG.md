@@ -17,6 +17,15 @@ When a milestone is complete, release it (details in
 
 ## [Unreleased]
 
+### Added
+
+- Custom domains: users can show their page on a domain they own, from the new Custom domain section
+  on the Profile page. Ownership is verified with a DNS TXT record, and only the public page is
+  served there (no sign-in or dashboard). Off by default: set `CUSTOM_DOMAINS_ENABLED=true` and
+  configure your reverse proxy first (see "Custom domains" in the README). Includes
+  `/api/domains/check` for Caddy's on-demand TLS. Adds a database migration that runs automatically
+  on startup.
+
 ## [0.4.0] - 2026-12-26
 
 Visitors can now save a creator as a phone contact. Upgrading: back up the database, then rebuild

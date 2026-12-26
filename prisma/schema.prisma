@@ -52,6 +52,7 @@ model User {
   views         ProfileView[]
   accounts      Account[]
   sessions      Session[]
+  customDomain  CustomDomain?
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
@@ -144,6 +145,25 @@ model SocialLink {
 
   @@index([userId])
   @@map("social_links")
+}
+
+// A user's own domain for their public page (one per user). `domain` is only a
+// claim: anyone can enter any domain, so it isn't unique. `verifiedDomain` is set
+// to the same value once the DNS TXT record proves ownership, and it's the only
+// column used to serve traffic. See `lib/custom-domain.ts`.
+model CustomDomain {
+  id             String    @id @default(uuid(7))
+  userId         String    @unique @map("user_id")
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  domain         String
+  // Random value the owner publishes in the TXT record.
+  token          String
+  verifiedDomain String?   @unique @map("verified_domain")
+  verifiedAt     DateTime? @map("verified_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@map("custom_domains")
 }
 
 // Privacy-friendly profile page view log. Captures only a coarse device class
