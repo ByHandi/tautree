@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { type FormEvent, startTransition, useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
 import { type ContactFormState, updateContactCard } from "./actions";
@@ -36,8 +36,17 @@ export function ContactCardForm({
     if (state?.ok) toast.success("Contact card saved.");
   }, [state]);
 
+  // Not `<form action>`: React resets the form after an action, which would put the
+  // switch back to its page-load value (so the next save would silently flip it)
+  // and drop what was typed when validation fails.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
+
   return (
-    <form action={formAction} className="flex flex-col gap-4 rounded-xl border p-4">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-xl border p-4">
       <div className="flex flex-col gap-1">
         <p className="text-sm font-medium">Contact card</p>
         <p className="text-xs text-muted-foreground">
