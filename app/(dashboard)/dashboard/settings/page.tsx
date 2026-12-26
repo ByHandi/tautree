@@ -8,6 +8,7 @@ import { SocialLinksManager } from "./social-links-manager";
 
 import { auth } from "@/auth";
 import {
+  customDomainTarget,
   customDomainsEnabled,
   hostnameOf,
   verificationRecordName,
@@ -80,6 +81,7 @@ export default async function SettingsPage() {
       {customDomainsEnabled() && (
         <CustomDomainManager
           appHost={hostnameOf(APP_DOMAIN)}
+          cnameTarget={customDomainTarget(APP_DOMAIN)}
           connection={
             user.customDomain && {
               domain: user.customDomain.domain,

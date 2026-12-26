@@ -32,6 +32,16 @@ export function hostnameOf(host: string): string {
   return host.trim().toLowerCase().replace(/\/.*$/, "").replace(/:\d+$/, "").replace(/\.$/, "");
 }
 
+/**
+ * Hostname users point their domain at (the CNAME value). Defaults to the app's
+ * own host; `CUSTOM_DOMAIN_TARGET` overrides it when that host can't be a target,
+ * e.g. behind Cloudflare's proxy, which rejects CNAMEs from other accounts.
+ */
+export function customDomainTarget(appHost: string): string {
+  const target = (process.env.CUSTOM_DOMAIN_TARGET ?? "").trim().replace(/^https?:\/\//i, "");
+  return hostnameOf(target) || hostnameOf(appHost);
+}
+
 /** `hostname` is the instance's own host (with or without `www.`) or a subdomain of it. */
 function belongsToApp(hostname: string, appHost: string): boolean {
   const app = hostnameOf(appHost).replace(/^www\./, "");

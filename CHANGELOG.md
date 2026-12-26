@@ -22,7 +22,8 @@ When a milestone is complete, release it (details in
 - Custom domains: users can show their page on a domain they own, from the new Custom domain section
   on the Profile page. Ownership is verified with a DNS TXT record, and only the public page is
   served there (no sign-in or dashboard). Off by default: set `CUSTOM_DOMAINS_ENABLED=true` and
-  configure your reverse proxy first (see "Custom domains" in the README). Includes
+  configure your reverse proxy first (see "Custom domains" in the README). If the app is behind
+  Cloudflare's proxy, also set `CUSTOM_DOMAIN_TARGET` to a DNS-only hostname. Includes
   `/api/domains/check` for Caddy's on-demand TLS. Adds a database migration that runs automatically
   on startup.
 

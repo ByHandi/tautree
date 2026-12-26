@@ -151,6 +151,8 @@ https:// {
 }
 ```
 
+**App behind Cloudflare's proxy?** Cloudflare rejects a CNAME from someone else's domain to a proxied hostname (error 1001). Create a separate **DNS only** (grey cloud) record that points to your server, e.g. `domains.your-domain.com`, and set `CUSTOM_DOMAIN_TARGET` to it so users get the right CNAME value. This makes the server's IP address public; to keep it hidden, use [Cloudflare for SaaS](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/) custom hostnames instead.
+
 The proxy must pass the original `Host` header (Traefik and Caddy do by default).
 
 ### Production checklist
