@@ -17,13 +17,24 @@ When a milestone is complete, release it (details in
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+Visitors can now save a creator as a phone contact. Upgrading: back up the database, then rebuild
+the image and redeploy. There is one database migration, which adds the contact card columns; it
+runs automatically on startup and isn't reverted if you roll back. There are no new environment
+variables or Docker Compose changes.
+
 ### Added
 
 - "Save contact" button on the public page that downloads a vCard (`.vcf`) with the owner's name,
   bio, profile link, and optional phone, public email, organization, and job title. It's opt-in
   from the new Contact card section on the Profile page. The contact details are only served by
-  the download (`/api/vcard/<username>`), never included in the page itself. Adds a database
-  migration that runs automatically on startup.
+  the download (`/api/vcard/<username>`), never included in the page itself.
+
+### Security
+
+- Upgraded the transitive dependency `cross-spawn` to 7.1.2, fixing a critical command injection
+  advisory that only affects Windows.
 
 ## [0.3.1] - 2026-10-30
 
@@ -126,7 +137,8 @@ public page (`your-domain.com/username`) managed from a personal dashboard.
 - URL validation for links and hex-only validation for custom theme colors; thumbnails reject SVG
   and non-image data.
 
-[Unreleased]: https://github.com/ByHandi/tautree/compare/v0.3.1...dev
+[Unreleased]: https://github.com/ByHandi/tautree/compare/v0.4.0...dev
+[0.4.0]: https://github.com/ByHandi/tautree/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/ByHandi/tautree/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ByHandi/tautree/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ByHandi/tautree/compare/v0.1.1...v0.2.0
