@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  customDomainTarget,
   customDomainsEnabled,
   customHostRoute,
   hasVerificationRecord,
@@ -24,6 +25,23 @@ describe("customDomainsEnabled", () => {
     expect(customDomainsEnabled()).toBe(false);
     vi.stubEnv("CUSTOM_DOMAINS_ENABLED", "true");
     expect(customDomainsEnabled()).toBe(true);
+  });
+});
+
+describe("customDomainTarget", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("falls back to the app's host when unset or blank", () => {
+    vi.stubEnv("CUSTOM_DOMAIN_TARGET", undefined);
+    expect(customDomainTarget("tautree.app:3000")).toBe("tautree.app");
+    vi.stubEnv("CUSTOM_DOMAIN_TARGET", " ");
+    expect(customDomainTarget("tautree.app")).toBe("tautree.app");
+  });
+  it("uses the configured host, without scheme, port, or trailing slash", () => {
+    for (const value of ["domains.tautree.app", " https://Domains.tautree.app:443/ "]) {
+      vi.stubEnv("CUSTOM_DOMAIN_TARGET", value);
+      expect(customDomainTarget(APP)).toBe("domains.tautree.app");
+    }
   });
 });
 

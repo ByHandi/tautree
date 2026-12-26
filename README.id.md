@@ -151,6 +151,8 @@ https:// {
 }
 ```
 
+**Aplikasi di balik proxy Cloudflare?** Cloudflare menolak CNAME dari domain orang lain ke hostname yang di-proxy (error 1001). Buat record terpisah **DNS only** (awan abu-abu) yang mengarah ke server, misalnya `domains.your-domain.com`, lalu isi `CUSTOM_DOMAIN_TARGET` dengan hostname itu supaya user mendapat nilai CNAME yang benar. IP server jadi terlihat publik; kalau harus tersembunyi, pakai custom hostname dari [Cloudflare for SaaS](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/).
+
 Proxy harus meneruskan header `Host` asli (Traefik dan Caddy sudah begitu secara default).
 
 ### Checklist produksi

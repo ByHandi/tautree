@@ -39,13 +39,15 @@ export type DomainConnection = {
 };
 
 type Props = {
-  /** The instance's own hostname, the CNAME target. */
+  /** The instance's own hostname, for display. */
   appHost: string;
+  /** Hostname the user's CNAME record points to. */
+  cnameTarget: string;
   connection: DomainConnection | null;
 };
 
 /** Connect a domain the user owns to their public page. */
-export function CustomDomainManager({ appHost, connection }: Props) {
+export function CustomDomainManager({ appHost, cnameTarget, connection }: Props) {
   return (
     <div className="flex flex-col gap-4 rounded-xl border p-4">
       <div className="flex flex-col gap-1">
@@ -56,7 +58,7 @@ export function CustomDomainManager({ appHost, connection }: Props) {
       </div>
 
       {connection ? (
-        <ConnectedDomain appHost={appHost} connection={connection} />
+        <ConnectedDomain cnameTarget={cnameTarget} connection={connection} />
       ) : (
         <AddDomainForm />
       )}
@@ -104,10 +106,10 @@ function AddDomainForm() {
 }
 
 function ConnectedDomain({
-  appHost,
+  cnameTarget,
   connection,
 }: {
-  appHost: string;
+  cnameTarget: string;
   connection: DomainConnection;
 }) {
   const { domain, verified, recordName, recordValue } = connection;
@@ -175,7 +177,7 @@ function ConnectedDomain({
 
       <div className="flex flex-col gap-2">
         {!verified && <DnsRecord type="TXT" name={recordName} value={recordValue} />}
-        <DnsRecord type="CNAME" name={domain} value={appHost} />
+        <DnsRecord type="CNAME" name={domain} value={cnameTarget} />
       </div>
 
       <p className="text-xs text-muted-foreground">
