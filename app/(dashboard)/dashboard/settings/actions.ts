@@ -1,12 +1,23 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
+import { Resolver } from "node:dns/promises";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import {
+  customDomainsEnabled,
+  hasVerificationRecord,
+  validateCustomDomain,
+  verificationRecordName,
+} from "@/lib/custom-domain";
 import { db } from "@/lib/db";
 import { normalizeUrl } from "@/lib/links";
 import { validateAvatarUrl, validateBio, validateName } from "@/lib/profile";
+import { rateLimit } from "@/lib/rate-limit";
+import { APP_DOMAIN } from "@/lib/site";
 import { SOCIAL_MAX } from "@/lib/social";
 import { validateContactEmail, validateContactPhone, validateContactText } from "@/lib/vcard";
 
@@ -154,4 +165,96 @@ export async function removeSocial(id: string): Promise<void> {
   // deleteMany scopes to the owner — no cross-user deletes.
   await db.socialLink.deleteMany({ where: { id, userId: session.user.id } });
   await revalidateSocials(session.user.id);
+}
+
+export type DomainFormState = { error?: string; ok?: boolean } | undefined;
+
+/** Connect a domain. It isn't served until `verifyCustomDomain` proves ownership. */
+export async function addCustomDomain(
+  _prev: DomainFormState,
+  formData: FormData,
+): Promise<DomainFormState> {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
+  const userId = session.user.id;
+  if (!customDomainsEnabled()) return { error: "Custom domains aren't enabled on this site." };
+
+  const check = validateCustomDomain(String(formData.get("domain") ?? ""), APP_DOMAIN);
+  if (!check.ok) return { error: check.reason };
+
+  const existing = await db.customDomain.findUnique({ where: { userId }, select: { id: true } });
+  if (existing) return { error: "Remove your current domain before adding another one." };
+
+  try {
+    await db.customDomain.create({
+      data: { userId, domain: check.domain, token: randomBytes(16).toString("hex") },
+    });
+  } catch {
+    return { error: "Couldn't save. Please try again." };
+  }
+
+  revalidatePath("/dashboard/settings");
+  return { ok: true };
+}
+
+/** Look up the TXT record and, if it carries the owner's token, start serving the domain. */
+export async function verifyCustomDomain(): Promise<DomainFormState> {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
+  const userId = session.user.id;
+  if (!customDomainsEnabled()) return { error: "Custom domains aren't enabled on this site." };
+
+  if (!rateLimit(`domain-verify:${userId}`, { limit: 10, windowMs: 60_000 }).success) {
+    return { error: "Too many attempts. Wait a minute and try again." };
+  }
+
+  const claim = await db.customDomain.findUnique({
+    where: { userId },
+    select: { domain: true, token: true },
+  });
+  if (!claim) return { error: "Domain not found." };
+
+  const records = await lookupTxt(verificationRecordName(claim.domain));
+  if (!records) return { error: "DNS lookup failed. Please try again in a moment." };
+  if (!hasVerificationRecord(records, claim.token)) {
+    return { error: "TXT record not found yet. DNS changes can take a while to show up." };
+  }
+
+  try {
+    // The latest proof wins: a domain that changed hands leaves its previous account.
+    const [, verified] = await db.$transaction([
+      db.customDomain.updateMany({
+        where: { verifiedDomain: claim.domain, NOT: { userId } },
+        data: { verifiedDomain: null, verifiedAt: null },
+      }),
+      // Matching on the token too: the claim may have changed during the lookup.
+      db.customDomain.updateMany({
+        where: { userId, ...claim },
+        data: { verifiedDomain: claim.domain, verifiedAt: new Date() },
+      }),
+    ]);
+    if (verified.count === 0) return { error: "Domain not found." };
+  } catch {
+    return { error: "Couldn't save. Please try again." };
+  }
+
+  revalidatePath("/dashboard/settings");
+  return { ok: true };
+}
+
+export async function removeCustomDomain(): Promise<void> {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
+  await db.customDomain.deleteMany({ where: { userId: session.user.id } });
+  revalidatePath("/dashboard/settings");
+}
+
+/** TXT records for a name: empty when there are none, null when the lookup itself failed. */
+async function lookupTxt(name: string): Promise<string[][] | null> {
+  try {
+    return await new Resolver({ timeout: 3000, tries: 2 }).resolveTxt(name);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    return code === "ENOTFOUND" || code === "ENODATA" ? [] : null;
+  }
 }
