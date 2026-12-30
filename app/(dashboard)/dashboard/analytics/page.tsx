@@ -82,7 +82,11 @@ export default async function AnalyticsPage({
     { label: "Views in period", value: totalViews, icon: "eye" as const },
     { label: "Clicks in period", value: windowClicks, icon: "mouse-pointer-click" as const },
     { label: "Total clicks", value: totalClicks, icon: "mouse-pointer-click" as const },
-    { label: "Total links", value: links.length, icon: "link" as const },
+    {
+      label: "Total links",
+      value: links.filter((l) => l.type !== "HEADER").length,
+      icon: "link" as const,
+    },
   ];
 
   const range = { from: dayKey(since), to: dayKey(until) };

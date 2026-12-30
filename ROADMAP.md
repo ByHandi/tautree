@@ -141,7 +141,7 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 - [x] Live page preview in the dashboard, without counting views or clicks — [#73](https://github.com/ByHandi/tautree/issues/73)
 - [x] Links screen grouped by header — [#74](https://github.com/ByHandi/tautree/issues/74)
 - [x] Link form as a bottom sheet on mobile, and a delete dialog that says what gets lost — [#75](https://github.com/ByHandi/tautree/issues/75)
-- [ ] Dashboard home: share card and most clicked links — [#76](https://github.com/ByHandi/tautree/issues/76)
+- [x] Dashboard home: share card and most clicked links — [#76](https://github.com/ByHandi/tautree/issues/76)
 - [x] Analytics: chart with a scale and tooltips, readable source names — [#77](https://github.com/ByHandi/tautree/issues/77)
 - [ ] Appearance: every choice shows in the live preview before saving — [#78](https://github.com/ByHandi/tautree/issues/78)
 - [ ] Settings: clearly separated sections — [#79](https://github.com/ByHandi/tautree/issues/79)

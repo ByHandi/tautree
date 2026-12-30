@@ -144,7 +144,7 @@ app/
   api/                    # auth, r/[id] redirect+klik, v/[id] view, qr/[username], vcard/[username], username
 components/
   ui/                     # komponen shadcn + Icon (DynamicIcon) + form wrapper (Input*)
-  app-sidebar.tsx · logo.tsx · social-icon.tsx · qr-card.tsx · share-button.tsx
+  app-sidebar.tsx · logo.tsx · social-icon.tsx · share-card.tsx · share-button.tsx
 lib/                      # logika domain + unit test (links, profile, analytics, social,
                           # embed, fonts, button-style, themes, rate-limit, username, vcard, admin)
 prisma/                   # schema.prisma + migrations + seed.ts
