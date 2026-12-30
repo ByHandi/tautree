@@ -1,9 +1,9 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { type LinkFormState, createLink, updateLink } from "./actions";
+import { createLink, updateLink } from "./actions";
 
 import { Button } from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/responsive-dialog";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Spinner } from "@/components/ui/spinner";
-import { useWakePending } from "@/hooks/use-wake-pending";
+import { useFormAction } from "@/hooks/use-form-action";
 import { type LinkKind, THUMBNAIL_MAX_CHARS, TITLE_MAX } from "@/lib/links";
 
 type EditableLink = {
@@ -276,11 +276,7 @@ export function LinkFormDialog({
 }) {
   const isEdit = link !== null;
   const defaults = formDefaults(link);
-  const [state, formAction, isPending] = useActionState<LinkFormState, FormData>(
-    isEdit ? updateLink : createLink,
-    undefined,
-  );
-  useWakePending(isPending);
+  const [state, handleSubmit, isPending] = useFormAction(isEdit ? updateLink : createLink);
 
   const [kind, setKind] = useState<LinkKind>(initialKind);
   // Kept here, so switching the type and back doesn't lose them.
@@ -328,13 +324,6 @@ export function LinkFormDialog({
       onClose();
     }
   }, [state, isEdit, kind, onClose]);
-
-  /** Submitting by hand, because React clears a form after its action, even when that failed. */
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    startTransition(() => formAction(formData));
-  }
 
   return (
     <ResponsiveDialog open onOpenChange={(open) => !open && onClose()}>

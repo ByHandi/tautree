@@ -1,16 +1,16 @@
 "use client";
 
-import { type FormEvent, startTransition, useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
-import { type ContactFormState, updateContactCard } from "./actions";
+import { updateContactCard } from "./actions";
 
 import { Button } from "@/components/ui/button";
 import InputSwitch from "@/components/ui/input-switch";
 import InputText from "@/components/ui/input-text";
 import { SectionCard } from "@/components/ui/section-card";
 import { Spinner } from "@/components/ui/spinner";
-import { useWakePending } from "@/hooks/use-wake-pending";
+import { useFormAction } from "@/hooks/use-form-action";
 import { CONTACT_EMAIL_MAX, CONTACT_PHONE_MAX, CONTACT_TEXT_MAX } from "@/lib/vcard";
 
 type Props = {
@@ -29,24 +29,11 @@ export function ContactCardForm({
   contactOrg,
   contactTitle,
 }: Props) {
-  const [state, formAction, isPending] = useActionState<ContactFormState, FormData>(
-    updateContactCard,
-    undefined,
-  );
-  useWakePending(isPending);
+  const [state, handleSubmit, isPending] = useFormAction(updateContactCard);
 
   useEffect(() => {
     if (state?.ok) toast.success("Contact card saved.");
   }, [state]);
-
-  // Not `<form action>`: React resets the form after an action, which would put the
-  // switch back to its page-load value (so the next save would silently flip it)
-  // and drop what was typed when validation fails.
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    startTransition(() => formAction(formData));
-  }
 
   return (
     <SectionCard
