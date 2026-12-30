@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,57 +12,30 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import Icon from "@/components/ui/icon";
+import { useSharePage } from "@/hooks/use-share-page";
 
 /**
- * Visitor-facing share affordance on a public profile. Lets people copy the
+ * Share a public page, opened by the button passed as `children`. Lets people copy the
  * link, use the native share sheet (mobile), or scan the QR. The QR is fetched
  * from `/api/qr/<username>` only when the dialog opens, so it never weighs down
  * the initial page load.
  */
-export function ShareButton({
+export function ShareDialog({
   url,
   username,
-  color,
+  children,
 }: {
   url: string;
   username: string;
-  color: string;
+  children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
 
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      toast.success("Link copied");
-    } catch {
-      toast.error("Couldn't copy the link");
-    }
-  }
-
-  async function share() {
-    if (typeof navigator !== "undefined" && navigator.share) {
-      try {
-        await navigator.share({ title: `@${username}`, url });
-      } catch {
-        // user dismissed the share sheet — ignore
-      }
-    } else {
-      void copy();
-    }
-  }
+  const { copy, share } = useSharePage({ url, username });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <button
-          type="button"
-          aria-label="Share this page"
-          className="absolute right-5 top-5 flex size-9 items-center justify-center rounded-full transition-opacity hover:opacity-70"
-          style={{ color }}
-        >
-          <Icon name="share-2" className="size-5" />
-        </button>
-      </DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
 
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
@@ -100,5 +72,29 @@ export function ShareButton({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The round share button in the corner of a public page. */
+export function ShareButton({
+  url,
+  username,
+  color,
+}: {
+  url: string;
+  username: string;
+  color: string;
+}) {
+  return (
+    <ShareDialog url={url} username={username}>
+      <button
+        type="button"
+        aria-label="Share this page"
+        className="absolute right-5 top-5 flex size-9 items-center justify-center rounded-full transition-opacity hover:opacity-70"
+        style={{ color }}
+      >
+        <Icon name="share-2" className="size-5" />
+      </button>
+    </ShareDialog>
   );
 }

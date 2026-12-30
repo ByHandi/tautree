@@ -17,6 +17,78 @@ When a milestone is complete, release it (details in
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+A redesigned dashboard that works well on phones, with a live preview of your page, and visitors can
+now save a creator as a phone contact. This release also fixes a security issue in the admin pages,
+so upgrading is recommended if other people have an account on your instance.
+
+Upgrading: back up the database, then rebuild the image and redeploy. There are two database
+migrations. One adds the contact card columns, the other an empty `custom_domains` table for a
+feature that isn't available yet. They run automatically on startup and aren't reverted if you roll
+back. There are no new environment variables or Docker Compose changes. Versions 0.4.0 and 0.5.0
+were never released.
+
+### Added
+
+- Live preview of your public page next to Dashboard, Links, Appearance, and Settings on wide
+  screens. On Appearance it follows your choices before you save them, and a Preview button opens it
+  full screen on phones. Looking at the preview never counts as a view or a click.
+- "Save contact" button on the public page that downloads a vCard (`.vcf`) with the owner's name,
+  bio, profile link, and optional phone, public email, organization, and job title. It's opt-in
+  from the new Contact card section on the Settings page. The contact details are only served by
+  the download (`/api/vcard/<username>`), never included in the page itself.
+
+### Changed
+
+- New colors, type scale, and corner radius across the app, in light and dark mode. Text, field
+  outlines, and the keyboard focus ring now have enough contrast to read on every background.
+- The app font is now Onest instead of Inter. Public pages that use the "Sans" font change with it.
+- Buttons, fields, switches, badges, dialogs, and notifications look and behave the same on every
+  screen. Selected options and switches use a readable green, delete buttons are solid red, and
+  controls are at least 44px tall on phones.
+- Option pickers (link type, button shape and fill, font) can be changed with the arrow keys and
+  tell screen readers which option is selected.
+- New navigation. On phones, the five dashboard pages are tabs at the bottom of the screen instead
+  of a hidden menu. The account button opens a menu with the dashboard theme (light, dark, or same
+  as the system) and sign out, and Moderation sits in the same layout as the rest of the app.
+- The Analytics page is easier to read. The chart has a scale, dates, and a tooltip that works with
+  the mouse, touch, and the keyboard, and top sources show names instead of addresses, with all
+  addresses of a platform added up (`l.instagram.com` and `instagram.com` are both Instagram).
+- Moderation works on phones: users are listed without scrolling sideways, with their actions in a
+  menu. A user's page can suspend and delete the account, and every confirmation names what will be
+  deleted.
+- The Links page shows which links belong to which header, with an icon for every link and a clear
+  label for its status. Scheduled links say when they go live, "Add header" is one click, and on
+  phones editing and deleting moved to a menu.
+- Adding and editing links opens as a sheet from the bottom on phones, with its buttons always in
+  reach. Deleting a link says which one and how many clicks go with it.
+- The dashboard starts with your page's address and buttons to copy it, share it, or download its QR
+  code, followed by your most clicked links. "Total links" no longer counts headers.
+- On the Appearance page, "Save changes" stays at the top, and themes can be picked with the arrow
+  keys. The live preview replaces the sample buttons.
+- Settings is split into clear sections for your profile, social icons, and contact card, each with
+  its own save button.
+
+### Fixed
+
+- The link form, your profile, and new social icons keep what you typed when they can't be saved.
+- Saving, adding, or deleting something no longer sometimes gets stuck on the loading spinner. The
+  change was saved, but the page didn't show it until you clicked or typed something else.
+- The bars in the "Clicks per day" chart on the Analytics page now match each day's clicks. Every
+  day with clicks was drawn as the same thin line.
+- Analytics days no longer shift by one when the server or your browser isn't in UTC. The Docker
+  image runs in UTC, so its charts were right already.
+
+### Security
+
+- The admin pages now check for the admin role themselves instead of relying on the layout around
+  them. Upgrading is recommended if other people have an account on your instance.
+- Upgraded Next.js to 15.5.31, which fixes several high-severity advisories. For self-hosted
+  instances these are mostly denial of service through image optimization and streaming responses.
+- Upgraded the transitive dependency `cross-spawn` to 7.1.2, fixing a critical command injection
+  advisory that only affects Windows.
+
 ## [0.3.1] - 2026-10-30
 
 Security patch. Upgrading: rebuild the image and redeploy. There are no database migrations, new
@@ -118,7 +190,8 @@ public page (`your-domain.com/username`) managed from a personal dashboard.
 - URL validation for links and hex-only validation for custom theme colors; thumbnails reject SVG
   and non-image data.
 
-[Unreleased]: https://github.com/ByHandi/tautree/compare/v0.3.1...dev
+[Unreleased]: https://github.com/ByHandi/tautree/compare/v0.6.0...dev
+[0.6.0]: https://github.com/ByHandi/tautree/compare/v0.3.1...v0.6.0
 [0.3.1]: https://github.com/ByHandi/tautree/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ByHandi/tautree/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ByHandi/tautree/compare/v0.1.1...v0.2.0

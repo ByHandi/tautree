@@ -1,10 +1,12 @@
 "use client";
 
 import {
+  type Announcements,
   DndContext,
   type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
+  type UniqueIdentifier,
   closestCenter,
   useSensor,
   useSensors,
@@ -13,166 +15,87 @@ import {
   SortableContext,
   arrayMove,
   sortableKeyboardCoordinates,
-  useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { deleteLink, reorderLinks, toggleLink } from "./actions";
 import { LinkFormDialog } from "./link-form-dialog";
+import { HeaderRow, type LinkItem, LinkRow } from "./link-rows";
 
+import { Logo } from "@/components/logo";
+import { PageHeader } from "@/components/page-header";
+import { type PreviewData, PreviewLayout } from "@/components/page-preview";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import Icon from "@/components/ui/icon";
-import { Spinner } from "@/components/ui/spinner";
-import { Switch } from "@/components/ui/switch";
-import type { LinkKind } from "@/lib/links";
-import { cn } from "@/lib/utils";
+import { useWakePending } from "@/hooks/use-wake-pending";
+import { type LinkKind, describeLinkDeletion, groupLinks } from "@/lib/links";
 
-export type LinkItem = {
-  id: string;
-  type: LinkKind;
-  title: string;
-  url: string | null;
-  thumbnail: string | null;
-  featured: boolean;
-  isActive: boolean;
-  clicks: number;
-  startsAt: string | null;
-  endsAt: string | null;
-};
+/** What a screen reader hears while a link is moved with the keyboard. */
+function dragAnnouncements(items: LinkItem[]): Announcements {
+  const title = (id: UniqueIdentifier) => items.find((l) => l.id === id)?.title ?? "Link";
+  const place = (id: UniqueIdentifier) =>
+    `position ${items.findIndex((l) => l.id === id) + 1} of ${items.length}`;
 
-/**
- * Why a scheduled link isn't currently shown publicly. `null` = either live now
- * or simply toggled off (no schedule reason to surface). Mirrors `isLinkLive`.
- */
-function scheduleStatus(link: LinkItem, now: number): "scheduled" | "expired" | null {
-  if (link.endsAt && now >= Date.parse(link.endsAt)) return "expired";
-  if (link.startsAt && now < Date.parse(link.startsAt)) return "scheduled";
-  return null;
+  return {
+    onDragStart: ({ active }) => `Picked up ${title(active.id)}, ${place(active.id)}.`,
+    onDragOver: ({ active, over }) =>
+      over ? `${title(active.id)} is over ${place(over.id)}.` : undefined,
+    onDragEnd: ({ active, over }) =>
+      `${title(active.id)} was dropped${over ? ` at ${place(over.id)}` : ""}.`,
+    onDragCancel: ({ active }) => `Moving ${title(active.id)} was cancelled.`,
+  };
 }
 
-function SortableLinkRow({
-  link,
-  isPending,
-  onToggle,
-  onEdit,
-  onDelete,
-}: {
-  link: LinkItem;
-  isPending: boolean;
-  onToggle: (link: LinkItem, next: boolean) => void;
-  onEdit: (link: LinkItem) => void;
-  onDelete: (link: LinkItem) => void;
-}) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: link.id,
-  });
-  const status = scheduleStatus(link, Date.now());
-  const isLink = link.type === "LINK";
-  // Per-type row presentation: leading icon, badge text, and subtitle.
-  const meta = (
-    {
-      LINK: { icon: null, badge: null, subtitle: link.url },
-      HEADER: { icon: "heading", badge: "Header", subtitle: "Section header" },
-      EMBED: { icon: "play", badge: "Embed", subtitle: link.url },
-    } as const
-  )[link.type];
-
+function EmptyLinks({ onAdd }: { onAdd: (kind: LinkKind) => void }) {
   return (
-    <li
-      ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn(
-        "flex items-center gap-2 rounded-lg border bg-card p-3",
-        isDragging && "z-10 shadow-md",
-      )}
-    >
-      <button
-        type="button"
-        className="-ml-1 cursor-grab touch-none rounded-md p-1 text-muted-foreground hover:bg-muted active:cursor-grabbing"
-        aria-label="Drag to reorder"
-        {...attributes}
-        {...listeners}
-      >
-        <Icon name="grip-vertical" className="size-4" />
-      </button>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="flex items-center gap-1.5">
-          {link.thumbnail && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={link.thumbnail} alt="" className="size-4 shrink-0 rounded object-cover" />
-          )}
-          {meta.icon && (
-            <Icon name={meta.icon} className="size-3.5 shrink-0 text-muted-foreground" />
-          )}
-          {link.featured && (
-            <Icon name="star" className="size-3.5 shrink-0 fill-amber-400 text-amber-500" />
-          )}
-          <span className="truncate font-medium">{link.title}</span>
-          {meta.badge && (
-            <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              {meta.badge}
-            </span>
-          )}
-          {status === "scheduled" && (
-            <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-600 dark:text-amber-400">
-              Scheduled
-            </span>
-          )}
-          {status === "expired" && (
-            <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              Expired
-            </span>
-          )}
-        </span>
-        <span className="truncate text-sm text-muted-foreground">{meta.subtitle}</span>
+    <div className="flex flex-col items-center gap-5 rounded-lg border bg-card px-6 py-14 text-center">
+      <Logo className="size-12 text-brand" />
+      <div className="flex max-w-md flex-col gap-1">
+        <h2 className="text-xl font-semibold tracking-tight">
+          Your page is ready for its first link
+        </h2>
+        <p className="text-body text-balance text-muted-foreground">
+          Start with the one people ask you for most. You can reorder, group, and schedule links
+          later.
+        </p>
       </div>
-
-      {isLink && (
-        <span className="hidden items-center gap-1 px-1 text-xs text-muted-foreground sm:flex">
-          <Icon name="mouse-pointer-click" className="size-3.5" />
-          {link.clicks}
-        </span>
-      )}
-
-      <Switch
-        checked={link.isActive}
-        onCheckedChange={(v) => onToggle(link, v)}
-        disabled={isPending}
-        aria-label={link.isActive ? "Deactivate link" : "Activate link"}
-      />
-
-      <Button variant="ghost" size="icon-sm" onClick={() => onEdit(link)} aria-label="Edit link">
-        <Icon name="pencil" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        onClick={() => onDelete(link)}
-        aria-label="Delete link"
-      >
-        <Icon name="trash-2" />
-      </Button>
-    </li>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button onClick={() => onAdd("LINK")}>
+          <Icon name="plus" />
+          Add link
+        </Button>
+        <Button variant="outline" onClick={() => onAdd("EMBED")}>
+          <Icon name="play" />
+          Add embed
+        </Button>
+      </div>
+    </div>
   );
 }
 
-export function LinksManager({ links }: { links: LinkItem[] }) {
-  // `undefined` = form closed, `null` = create mode, object = edit mode.
-  const [editing, setEditing] = useState<LinkItem | null | undefined>(undefined);
+type LinksManagerProps = {
+  links: LinkItem[];
+  preview: PreviewData;
+  /** Open the form for a new link right away. */
+  startAdding: boolean;
+};
+
+export function LinksManager({ links, preview, startAdding }: LinksManagerProps) {
+  // The open form: a link to edit, or the type a new one starts with.
+  const [form, setForm] = useState<{ link: LinkItem | null; kind: LinkKind } | null>(
+    startAdding ? { link: null, kind: "LINK" } : null,
+  );
+  // Reloading or coming back shouldn't open it again.
+  useEffect(() => {
+    if (startAdding) window.history.replaceState(null, "", "/dashboard/links");
+  }, [startAdding]);
+
   const [deleting, setDeleting] = useState<LinkItem | null>(null);
   const [isPending, startTransition] = useTransition();
+  useWakePending(isPending);
   // Stable, hydration-safe id for DndContext. Without it, dnd-kit falls back to
   // a module-global counter that diverges between server and client renders,
   // producing an aria-describedby hydration mismatch.
@@ -187,6 +110,14 @@ export function LinksManager({ links }: { links: LinkItem[] }) {
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+
+  const rowActions = {
+    isPending,
+    onToggle: handleToggle,
+    onEdit: (link: LinkItem) => setForm({ link, kind: link.type }),
+    onDelete: setDeleting,
+  };
+  const add = (kind: LinkKind) => setForm({ link: null, kind });
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -204,100 +135,95 @@ export function LinksManager({ links }: { links: LinkItem[] }) {
   }
 
   function handleToggle(link: LinkItem, next: boolean) {
+    setItems((all) => all.map((l) => (l.id === link.id ? { ...l, isActive: next } : l))); // optimistic
     startTransition(async () => {
       await toggleLink(link.id, next);
     });
   }
 
-  function handleDelete() {
-    if (!deleting) return;
-    const id = deleting.id;
+  function handleDelete(link: LinkItem) {
     startTransition(async () => {
-      await deleteLink(id);
-      toast.success("Link deleted.");
+      await deleteLink(link.id);
+      toast.success(`Deleted “${link.title}”.`);
       setDeleting(null);
     });
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {items.length === 0 ? "No links yet." : `${items.length} links`}
-        </p>
-        <Button onClick={() => setEditing(null)}>
-          <Icon name="plus" />
-          Add link
-        </Button>
-      </div>
-
+    <PreviewLayout
+      header={
+        <PageHeader
+          title="Links"
+          description="Drag to reorder. Links sit under the header above them, the way visitors see them."
+          actions={
+            items.length > 0 && (
+              <>
+                <Button variant="outline" onClick={() => add("HEADER")}>
+                  <Icon name="heading" />
+                  Add header
+                </Button>
+                <Button onClick={() => add("LINK")}>
+                  <Icon name="plus" />
+                  Add link
+                </Button>
+              </>
+            )
+          }
+        />
+      }
+      preview={preview}
+    >
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-12 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-muted">
-            <Icon name="link" className="size-5 text-muted-foreground" />
-          </span>
-          <div className="flex flex-col gap-1">
-            <p className="font-medium">No links yet</p>
-            <p className="text-sm text-muted-foreground">
-              Add your first link to start building your public page.
-            </p>
-          </div>
-          <Button onClick={() => setEditing(null)} variant="outline">
-            <Icon name="plus" />
-            Add link
-          </Button>
-        </div>
+        <EmptyLinks onAdd={add} />
       ) : (
         <DndContext
           id={dndId}
           sensors={sensors}
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
+          accessibility={{ announcements: dragAnnouncements(items) }}
         >
           <SortableContext items={items.map((l) => l.id)} strategy={verticalListSortingStrategy}>
-            <ul className="flex flex-col gap-2">
-              {items.map((link) => (
-                <SortableLinkRow
-                  key={link.id}
-                  link={link}
-                  isPending={isPending}
-                  onToggle={handleToggle}
-                  onEdit={setEditing}
-                  onDelete={setDeleting}
-                />
-              ))}
+            <ul className="@container flex flex-col">
+              {groupLinks(items).flatMap(({ header, links: grouped }) => [
+                header && (
+                  <HeaderRow
+                    key={header.id}
+                    link={header}
+                    linkCount={grouped.length}
+                    {...rowActions}
+                  />
+                ),
+                ...grouped.map((link, index) => (
+                  <LinkRow
+                    key={link.id}
+                    link={link}
+                    branch={header && (index === grouped.length - 1 ? "last" : "middle")}
+                    {...rowActions}
+                  />
+                )),
+              ])}
             </ul>
           </SortableContext>
         </DndContext>
       )}
 
-      {editing !== undefined && (
+      {form && (
         <LinkFormDialog
-          key={editing ? editing.id : "new"}
-          link={editing}
-          onClose={() => setEditing(undefined)}
+          key={form.link?.id ?? "new"}
+          link={form.link}
+          initialKind={form.kind}
+          onClose={() => setForm(null)}
         />
       )}
 
-      <Dialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete link?</DialogTitle>
-            <DialogDescription>
-              The link “{deleting?.title}” will be permanently deleted. This action can’t be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleting(null)} disabled={isPending}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
-              {isPending && <Spinner />}
-              Delete
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+      <ConfirmDialog
+        item={deleting}
+        onClose={() => setDeleting(null)}
+        onConfirm={handleDelete}
+        isPending={isPending}
+        describe={describeLinkDeletion}
+      />
+    </PreviewLayout>
   );
 }

@@ -1,13 +1,14 @@
 "use client";
 
-import { CheckIcon, XIcon } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 
 import { claimUsername } from "./actions";
 
 import { Button } from "@/components/ui/button";
+import Icon from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { useWakePending } from "@/hooks/use-wake-pending";
 import { APP_DOMAIN } from "@/lib/site";
 import { USERNAME_MAX, normalizeUsername, validateUsername } from "@/lib/username";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ export function OnboardingForm({ suggestion }: { suggestion: string }) {
   const [username, setUsername] = useState(suggestion);
   const [check, setCheck] = useState<Availability>({ status: "idle" });
   const [state, formAction, isPending] = useActionState(claimUsername, undefined);
+  useWakePending(isPending);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -64,7 +66,7 @@ export function OnboardingForm({ suggestion }: { suggestion: string }) {
 
   return (
     <form action={formAction} className="flex flex-col gap-2">
-      <div className="flex items-center rounded-md border border-input bg-transparent pl-2.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+      <div className="flex items-center rounded-md border border-input bg-card pl-3 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring">
         <span className="text-sm text-muted-foreground select-none">{APP_DOMAIN}/</span>
         <Input
           name="username"
@@ -80,15 +82,15 @@ export function OnboardingForm({ suggestion }: { suggestion: string }) {
         />
         <span className="px-2.5">
           {check.status === "checking" && <Spinner className="size-4 text-muted-foreground" />}
-          {check.status === "available" && <CheckIcon className="size-4 text-emerald-600" />}
-          {check.status === "taken" && <XIcon className="size-4 text-destructive" />}
+          {check.status === "available" && <Icon name="check" className="size-4 text-brand" />}
+          {check.status === "taken" && <Icon name="x" className="size-4 text-destructive" />}
         </span>
       </div>
 
       <p
         className={cn(
           "min-h-5 text-sm",
-          check.status === "available" && "text-emerald-600",
+          check.status === "available" && "text-brand",
           check.status === "taken" && "text-destructive",
           (check.status === "idle" || check.status === "checking") && "text-muted-foreground",
         )}

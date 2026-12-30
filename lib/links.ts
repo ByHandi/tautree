@@ -1,4 +1,5 @@
 /** Shared link rules used by the dashboard create/edit actions. */
+import { formatCount } from "./format";
 
 export const TITLE_MAX = 80;
 
@@ -49,6 +50,58 @@ export function liveScheduleWhere(now: Date) {
     ],
   };
 }
+
+/**
+ * Split a page's links the way visitors see them: featured links are pinned to the top as larger
+ * cards, everything else keeps its order (and grouping headers) below. Only plain links can be
+ * featured.
+ */
+export function splitFeatured<T extends { type: LinkKind; featured: boolean }>(links: T[]) {
+  const isHero = (link: T) => link.featured && link.type === "LINK";
+  return { heroes: links.filter(isHero), rest: links.filter((link) => !isHero(link)) };
+}
+
+export type LinkGroup<T> = { header: T | null; links: T[] };
+
+/**
+ * Split an ordered list at its headers: each header with the links under it. Links before the first
+ * header form a group without one.
+ */
+export function groupLinks<T extends { type: LinkKind }>(links: T[]): LinkGroup<T>[] {
+  const groups: LinkGroup<T>[] = [];
+  for (const link of links) {
+    if (link.type === "HEADER") groups.push({ header: link, links: [] });
+    else if (groups.length > 0) groups[groups.length - 1].links.push(link);
+    else groups.push({ header: null, links: [link] });
+  }
+  return groups;
+}
+
+/** A URL as people would say it: without the scheme, `www.`, and a lone trailing slash. */
+export function displayUrl(url: string): string {
+  return url.replace(/^https?:\/\/(www\.)?/i, "").replace(/^([^/?#]+)\/$/, "$1");
+}
+
+/**
+ * What the dialog says before a link is deleted: which one, and how many clicks go with it. Headers
+ * and embeds can't be clicked, so there's nothing to say about theirs.
+ */
+export function describeLinkDeletion(
+  link: { type: LinkKind; title: string; clicks: number },
+  page = "your page",
+) {
+  const clicks =
+    link.type === "LINK" && link.clicks > 0
+      ? `, along with its ${formatCount(link.clicks, "click")}`
+      : "";
+  return {
+    title: `Delete “${link.title}”?`,
+    description: `It will be permanently deleted from ${page}${clicks}. This can’t be undone.`,
+    confirmLabel: `Delete ${KIND_NAME[link.type]}`,
+  };
+}
+
+const KIND_NAME: Record<LinkKind, string> = { LINK: "link", HEADER: "header", EMBED: "embed" };
 
 export type TitleCheck = { ok: true } | { ok: false; reason: string };
 export type UrlCheck = { ok: true; url: string } | { ok: false; reason: string };

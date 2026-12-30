@@ -2,12 +2,27 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AdminUserLinks } from "./admin-user-links";
+import { UserActions } from "./user-actions";
 
+import { PageHeader } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
 import Icon from "@/components/ui/icon";
+import { SectionCard } from "@/components/ui/section-card";
+import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { cn } from "@/lib/utils";
+import { APP_DOMAIN } from "@/lib/site";
+
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <dt className="text-small text-muted-foreground">{label}</dt>
+      <dd className="text-body wrap-anywhere">{children}</dd>
+    </div>
+  );
+}
 
 export default async function AdminUserDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const adminId = await requireAdmin();
   const { id } = await params;
 
   const user = await db.user.findUnique({
@@ -29,72 +44,72 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
   });
   if (!user) notFound();
 
+  const joined = user.createdAt.toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    dateStyle: "medium",
+  });
+
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
-      <Link
-        href="/admin"
-        className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Link
+          href="/admin"
+          className="flex w-fit items-center gap-1.5 rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          <Icon name="arrow-left" className="size-4" />
+          All users
+        </Link>
+        <PageHeader
+          title={user.username ? `@${user.username}` : "No username"}
+          description={`Joined ${joined}`}
+          actions={
+            <UserActions
+              user={{
+                id: user.id,
+                username: user.username,
+                email: user.email,
+                suspended: user.suspended,
+                linkCount: user.links.length,
+              }}
+              isSelf={user.id === adminId}
+            />
+          }
+        />
+      </div>
+
+      <SectionCard
+        title="Account"
+        action={
+          <div className="flex gap-2">
+            {user.role === "ADMIN" && <Badge>Admin</Badge>}
+            <Badge tone={user.suspended ? "danger" : "brand"}>
+              {user.suspended ? "Suspended" : "Active"}
+            </Badge>
+          </div>
+        }
       >
-        <Icon name="arrow-left" className="size-4" />
-        All users
-      </Link>
-
-      <div className="flex flex-col gap-3 rounded-xl border p-5">
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl font-semibold tracking-tight">
-            {user.username ? `@${user.username}` : "No username"}
-          </h1>
-          {user.role === "ADMIN" && (
-            <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary uppercase">
-              Admin
-            </span>
-          )}
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
-              user.suspended
-                ? "bg-destructive/10 text-destructive"
-                : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+        <dl className="grid gap-4 sm:grid-cols-2">
+          <Detail label="Name">{user.name ?? "—"}</Detail>
+          <Detail label="Email">{user.email}</Detail>
+          <Detail label="Bio">{user.bio ?? "—"}</Detail>
+          <Detail label="Public page">
+            {user.username && !user.suspended ? (
+              <Link
+                href={`/${user.username}`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-brand hover:underline"
+              >
+                {APP_DOMAIN}/{user.username}
+              </Link>
+            ) : (
+              "Not visible to visitors"
             )}
-          >
-            {user.suspended ? "Suspended" : "Active"}
-          </span>
-          {user.username && !user.suspended && (
-            <Link
-              href={`/${user.username}`}
-              target="_blank"
-              rel="noreferrer"
-              className="ml-auto flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-            >
-              <Icon name="external-link" className="size-4" />
-              View public page
-            </Link>
-          )}
-        </div>
-        <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">Name</dt>
-            <dd>{user.name ?? "—"}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">Email</dt>
-            <dd className="truncate">{user.email}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">Joined</dt>
-            <dd>{user.createdAt.toISOString().slice(0, 10)}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">Bio</dt>
-            <dd className="truncate">{user.bio ?? "—"}</dd>
-          </div>
+          </Detail>
         </dl>
-      </div>
+      </SectionCard>
 
-      <div className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium text-muted-foreground">Links ({user.links.length})</h2>
-        <AdminUserLinks links={user.links} />
-      </div>
+      <AdminUserLinks links={user.links} />
     </div>
   );
 }

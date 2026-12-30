@@ -5,19 +5,14 @@ import { toast } from "sonner";
 
 import { deleteLinkAsAdmin } from "../../actions";
 
+import { LinkIcon } from "@/components/link-icon";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import Icon from "@/components/ui/icon";
-import { Spinner } from "@/components/ui/spinner";
-import type { LinkKind } from "@/lib/links";
-import { cn } from "@/lib/utils";
+import { useWakePending } from "@/hooks/use-wake-pending";
+import { formatCount } from "@/lib/format";
+import { type LinkKind, describeLinkDeletion } from "@/lib/links";
 
 type AdminLink = {
   id: string;
@@ -31,12 +26,11 @@ type AdminLink = {
 export function AdminUserLinks({ links }: { links: AdminLink[] }) {
   const [deleting, setDeleting] = useState<AdminLink | null>(null);
   const [isPending, startTransition] = useTransition();
+  useWakePending(isPending);
 
-  function handleDelete() {
-    if (!deleting) return;
-    const id = deleting.id;
+  function handleDelete(link: AdminLink) {
     startTransition(async () => {
-      const res = await deleteLinkAsAdmin(id);
+      const res = await deleteLinkAsAdmin(link.id);
       if (res.error) {
         toast.error(res.error);
       } else {
@@ -46,67 +40,54 @@ export function AdminUserLinks({ links }: { links: AdminLink[] }) {
     });
   }
 
-  if (links.length === 0) {
-    return (
-      <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-        This user has no links.
-      </p>
-    );
-  }
-
   return (
-    <>
-      <ul className="flex flex-col gap-2">
-        {links.map((link) => (
-          <li key={link.id} className="flex items-center gap-3 rounded-lg border bg-card p-3">
-            <span
-              className={cn(
-                "size-1.5 shrink-0 rounded-full",
-                link.isActive ? "bg-emerald-500" : "bg-muted-foreground/40",
-              )}
-              title={link.isActive ? "Active" : "Inactive"}
-            />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate font-medium">{link.title}</span>
-              <span className="truncate text-sm text-muted-foreground">
-                {link.type === "HEADER" ? "Section header" : link.url}
-              </span>
-            </div>
-            <span className="hidden items-center gap-1 px-1 text-xs text-muted-foreground sm:flex">
-              <Icon name="mouse-pointer-click" className="size-3.5" />
-              {link.clicks}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => setDeleting(link)}
-              aria-label="Delete link"
-            >
-              <Icon name="trash-2" className="text-destructive" />
-            </Button>
-          </li>
-        ))}
-      </ul>
+    <section className="overflow-hidden rounded-lg border bg-card">
+      <div className="flex items-baseline gap-2 p-4 md:px-5">
+        <h2 className="text-base font-semibold">Links</h2>
+        <span className="text-small text-muted-foreground">
+          {formatCount(links.length, "link")}
+        </span>
+      </div>
 
-      <Dialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete link?</DialogTitle>
-            <DialogDescription>
-              The link “{deleting?.title}” will be permanently deleted. This can’t be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleting(null)} disabled={isPending}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
-              {isPending && <Spinner />}
-              Delete
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+      {links.length > 0 && (
+        <ul>
+          {links.map((link) => (
+            <li key={link.id} className="flex items-center gap-3 border-t py-2.5 pr-2 pl-4 md:pl-5">
+              <LinkIcon link={link} className="size-4.5 shrink-0 text-muted-foreground" />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="truncate text-sm font-medium">{link.title}</span>
+                  {!link.isActive && <Badge>Inactive</Badge>}
+                </span>
+                <span className="truncate text-small text-muted-foreground">
+                  {link.type === "HEADER" ? "Header" : link.url}
+                </span>
+              </div>
+              {link.type === "LINK" && (
+                <span className="shrink-0 text-small text-muted-foreground tabular-nums">
+                  {formatCount(link.clicks, "click")}
+                </span>
+              )}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setDeleting(link)}
+                aria-label={`Delete ${link.title}`}
+              >
+                <Icon name="trash-2" className="text-muted-foreground" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <ConfirmDialog
+        item={deleting}
+        onClose={() => setDeleting(null)}
+        onConfirm={handleDelete}
+        isPending={isPending}
+        describe={(link) => describeLinkDeletion(link, "the user’s page")}
+      />
+    </section>
   );
 }

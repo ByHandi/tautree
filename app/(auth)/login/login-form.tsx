@@ -1,14 +1,15 @@
 "use client";
 
-import { MailIcon } from "lucide-react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { signInWithEmail, signInWithGoogle } from "./actions";
 
 import { Button } from "@/components/ui/button";
+import Icon from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { useWakePending } from "@/hooks/use-wake-pending";
 
 function GoogleIcon() {
   return (
@@ -45,6 +46,7 @@ function GoogleButton() {
 
 export function LoginForm({ error }: { error?: boolean }) {
   const [state, formAction, isPending] = useActionState(signInWithEmail, undefined);
+  useWakePending(isPending);
 
   return (
     <div className="flex w-full flex-col gap-5">
@@ -82,7 +84,7 @@ export function LoginForm({ error }: { error?: boolean }) {
         />
         {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
         <Button type="submit" className="w-full" disabled={isPending}>
-          {isPending ? <Spinner /> : <MailIcon />}
+          {isPending ? <Spinner /> : <Icon name="mail" />}
           Send sign-in link
         </Button>
       </form>

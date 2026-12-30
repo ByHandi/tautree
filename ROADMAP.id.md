@@ -24,7 +24,8 @@ Alternatif Linktree yang self-hostable: tiap user punya satu halaman publik (`yo
 
 ```
 User        → id, email, username, name, bio, avatarUrl, theme, customTheme(Json),
-              buttonShape, buttonFill, font, role(USER|ADMIN), suspended
+              buttonShape, buttonFill, font, role(USER|ADMIN), suspended,
+              contactEnabled, contactPhone?, contactEmail?, contactOrg?, contactTitle?
 Link        → id, userId, type(LINK|HEADER|EMBED), title, url?, thumbnail?, featured,
               order, isActive, clicks, startsAt?, endsAt?
 SocialLink  → id, userId, url, order                     # social icon row di header
@@ -77,11 +78,11 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 
 ## Fase 10 — Custom Domain 🌐 (paling kompleks)
 
-> User pakai domain sendiri (`links.budi.com`).
+> User pakai domain sendiri (`links.budi.com`). Ditunda dulu; baru ada tabel `custom_domains`.
 
-- [ ] Tambah domain per user + verifikasi kepemilikan via DNS TXT
-- [ ] Routing multi-tenant (middleware: map host → username)
-- [ ] TLS otomatis (Coolify/Caddy on-demand cert)
+- [ ] Tambah domain per user + verifikasi kepemilikan via DNS TXT — [#63](https://github.com/ByHandi/tautree/issues/63)
+- [ ] Routing multi-tenant (middleware: map host → username) — [#64](https://github.com/ByHandi/tautree/issues/64)
+- [ ] TLS otomatis (Coolify/Caddy on-demand cert) — [#65](https://github.com/ByHandi/tautree/issues/65)
 
 ## Fase 11 — Public Page Enhancements 🎨
 
@@ -95,9 +96,9 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 
 **Konten link**
 
-- [x] Social icon row — model `SocialLink` (url + order, cap `SOCIAL_MAX`=8), manager add/remove di halaman Profile, ikon di-derive via `detectPlatform`/`SocialIcon`, render deretan ikon di header publik (buka tab baru, gak nge-track klik)
+- [x] Social icon row — model `SocialLink` (url + order, cap `SOCIAL_MAX`=8), manager add/remove di halaman Settings, ikon di-derive via `detectPlatform`/`SocialIcon`, render deretan ikon di header publik (buka tab baru, gak nge-track klik)
 - [x] Featured/pinned link — kolom `featured` di Link (khusus LINK), checkbox di dialog + star di dashboard, di halaman publik di-pin ke atas sebagai hero card (padding/teks/ikon lebih besar), sisanya tetap urut + grouping
-- [ ] vCard "Save contact" — tombol download `.vcf` ke HP; diferensiator personal brand, zero infra. _(kecil–sedang)_
+- [x] vCard "Save contact" — kolom opt-in `contactEnabled` + telepon/email publik/organisasi/jabatan di User, `lib/vcard.ts` (validator + builder vCard 3.0 dengan escaping RFC 6350 dan folding aman UTF-8, test injeksi), section Contact card di halaman Settings, pill "Save contact" di header publik yang download dari `GET /api/vcard/[username]` (rate limit, 404 yang sama untuk username gak dikenal/suspended/belum opt-in, detail kontak gak pernah ada di HTML halaman) — [#57](https://github.com/ByHandi/tautree/issues/57)
 
 **Growth / interaksi**
 
@@ -126,6 +127,33 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 - [x] Release workflow: release PR `dev` → `main` di-merge → tag `vX.Y.Z` di `main` → CI → GitHub Release dengan notes dari CHANGELOG (image GHCR opsional) — [#18](https://github.com/ByHandi/tautree/issues/18)
 - [x] Dependabot: bulanan, satu PR per ecosystem (npm, image Node di Dockerfile, actions) — [#19](https://github.com/ByHandi/tautree/issues/19)
 - [x] Project Claude skills (`add-feature`, `cut-release`) + `.claude/launch.json` — [#20](https://github.com/ByHandi/tautree/issues/20)
+
+## Fase 13 — Redesign ✨
+
+> Satu tampilan yang konsisten di semua layar, dibangun dari token dan komponen bersama, dan nyaman di HP.
+
+**[v0.6.0](https://github.com/ByHandi/tautree/milestone/7) — Design system, app shell, dashboard, dan admin**
+
+- [x] Bar harian di Analytics digambar proporsional dengan jumlah klik — [#69](https://github.com/ByHandi/tautree/issues/69)
+- [x] Design token dan font Onest: `--brand`, `--raised`, `--warning`, dkk. untuk light dan dark, teks 4.5:1 dan outline 3:1 — [#70](https://github.com/ByHandi/tautree/issues/70)
+- [x] Komponen UI bersama: badge, segmented control, section card, stat group, bar row, dialog responsif — [#71](https://github.com/ByHandi/tautree/issues/71)
+- [x] App shell dengan menu akun dan tab bar mobile, dipakai bareng dashboard dan Moderation — [#72](https://github.com/ByHandi/tautree/issues/72)
+- [x] Live preview halaman di dashboard, tanpa menghitung view atau klik — [#73](https://github.com/ByHandi/tautree/issues/73)
+- [x] Halaman Links yang dikelompokkan per header — [#74](https://github.com/ByHandi/tautree/issues/74)
+- [x] Form link jadi bottom sheet di mobile, dan dialog hapus yang bilang apa yang hilang — [#75](https://github.com/ByHandi/tautree/issues/75)
+- [x] Dashboard: kartu share dan link yang paling banyak diklik — [#76](https://github.com/ByHandi/tautree/issues/76)
+- [x] Analytics: chart dengan skala dan tooltip, nama sumber yang mudah dibaca — [#77](https://github.com/ByHandi/tautree/issues/77)
+- [x] Appearance: semua pilihan langsung kelihatan di live preview sebelum disimpan — [#78](https://github.com/ByHandi/tautree/issues/78)
+- [x] Settings: section yang terpisah jelas — [#79](https://github.com/ByHandi/tautree/issues/79)
+- [x] Moderation yang nyaman dipakai di HP — [#80](https://github.com/ByHandi/tautree/issues/80)
+
+**[v0.7.0](https://github.com/ByHandi/tautree/milestone/8) — Halaman publik, landing page, dan sign-in**
+
+- [ ] Warna tema preset yang mudah dibaca — [#81](https://github.com/ByHandi/tautree/issues/81)
+- [ ] Halaman publik dan share sheet — [#82](https://github.com/ByHandi/tautree/issues/82)
+- [ ] Landing page — [#83](https://github.com/ByHandi/tautree/issues/83)
+- [ ] Halaman sign-in, onboarding, dan not-found — [#84](https://github.com/ByHandi/tautree/issues/84)
+- [ ] Screenshot README — [#85](https://github.com/ByHandi/tautree/issues/85)
 
 ---
 

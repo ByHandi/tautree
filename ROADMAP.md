@@ -24,7 +24,8 @@ Linktree-style app: every user gets one public page (`your-domain.com/username`)
 
 ```
 User        → id, email, username, name, bio, avatarUrl, theme, customTheme(Json),
-              buttonShape, buttonFill, font, role(USER|ADMIN), suspended
+              buttonShape, buttonFill, font, role(USER|ADMIN), suspended,
+              contactEnabled, contactPhone?, contactEmail?, contactOrg?, contactTitle?
 Link        → id, userId, type(LINK|HEADER|EMBED), title, url?, thumbnail?, featured,
               order, isActive, clicks, startsAt?, endsAt?
 SocialLink  → id, userId, url, order                     # social icon row in the header
@@ -77,11 +78,11 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 
 ## Phase 10 — Custom Domain 🌐 (most complex)
 
-> Users bring their own domain (`links.budi.com`).
+> Users bring their own domain (`links.budi.com`). Paused for now; only the `custom_domains` table exists.
 
-- [ ] Add a domain per user + verify ownership via DNS TXT
-- [ ] Multi-tenant routing (middleware: map host → username)
-- [ ] Automatic TLS (Coolify/Caddy on-demand cert)
+- [ ] Add a domain per user + verify ownership via DNS TXT — [#63](https://github.com/ByHandi/tautree/issues/63)
+- [ ] Multi-tenant routing (middleware: map host → username) — [#64](https://github.com/ByHandi/tautree/issues/64)
+- [ ] Automatic TLS (Coolify/Caddy on-demand cert) — [#65](https://github.com/ByHandi/tautree/issues/65)
 
 ## Phase 11 — Public Page Enhancements 🎨
 
@@ -95,9 +96,9 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 
 **Link content**
 
-- [x] Social icon row — `SocialLink` model (url + order, cap `SOCIAL_MAX`=8), add/remove manager on the Profile page, icons derived via `detectPlatform`/`SocialIcon`, icon row rendered in the public header (opens a new tab, doesn't track clicks)
+- [x] Social icon row — `SocialLink` model (url + order, cap `SOCIAL_MAX`=8), add/remove manager on the Settings page, icons derived via `detectPlatform`/`SocialIcon`, icon row rendered in the public header (opens a new tab, doesn't track clicks)
 - [x] Featured/pinned link — `featured` column on Link (LINK only), checkbox in the dialog + star in the dashboard, pinned to the top of the public page as a hero card (larger padding/text/icon), the rest stay ordered + grouped
-- [ ] vCard "Save contact" — `.vcf` download button to the phone; a personal-brand differentiator, zero infra. _(small–medium)_
+- [x] vCard "Save contact" — opt-in `contactEnabled` + phone/public email/organization/job title columns on User, `lib/vcard.ts` (validators + vCard 3.0 builder with RFC 6350 escaping and UTF-8-safe folding, injection tests), Contact card section on the Settings page, "Save contact" pill in the public header downloading from `GET /api/vcard/[username]` (rate limited, same 404 for unknown/suspended/opted-out, contact details never in the page HTML) — [#57](https://github.com/ByHandi/tautree/issues/57)
 
 **Growth / interaction**
 
@@ -126,6 +127,33 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 - [x] Release workflow: release PR `dev` → `main` merged → tag `vX.Y.Z` on `main` → CI → GitHub Release with notes from CHANGELOG (GHCR image optional) — [#18](https://github.com/ByHandi/tautree/issues/18)
 - [x] Dependabot: monthly, one grouped PR per ecosystem (npm, Dockerfile Node image, actions) — [#19](https://github.com/ByHandi/tautree/issues/19)
 - [x] Project Claude skills (`add-feature`, `cut-release`) + `.claude/launch.json` — [#20](https://github.com/ByHandi/tautree/issues/20)
+
+## Phase 13 — Redesign ✨
+
+> One consistent look for every screen, built from shared tokens and components, and comfortable on a phone.
+
+**[v0.6.0](https://github.com/ByHandi/tautree/milestone/7) — Design system, app shell, dashboard, and admin**
+
+- [x] Daily bars in Analytics drawn proportional to clicks — [#69](https://github.com/ByHandi/tautree/issues/69)
+- [x] Design tokens and the Onest typeface: `--brand`, `--raised`, `--warning` and friends in light and dark, 4.5:1 text and 3:1 outlines — [#70](https://github.com/ByHandi/tautree/issues/70)
+- [x] Shared UI components: badge, segmented control, section card, stat group, bar row, responsive dialog — [#71](https://github.com/ByHandi/tautree/issues/71)
+- [x] App shell with an account menu and a mobile tab bar, shared by the dashboard and Moderation — [#72](https://github.com/ByHandi/tautree/issues/72)
+- [x] Live page preview in the dashboard, without counting views or clicks — [#73](https://github.com/ByHandi/tautree/issues/73)
+- [x] Links screen grouped by header — [#74](https://github.com/ByHandi/tautree/issues/74)
+- [x] Link form as a bottom sheet on mobile, and a delete dialog that says what gets lost — [#75](https://github.com/ByHandi/tautree/issues/75)
+- [x] Dashboard home: share card and most clicked links — [#76](https://github.com/ByHandi/tautree/issues/76)
+- [x] Analytics: chart with a scale and tooltips, readable source names — [#77](https://github.com/ByHandi/tautree/issues/77)
+- [x] Appearance: every choice shows in the live preview before saving — [#78](https://github.com/ByHandi/tautree/issues/78)
+- [x] Settings: clearly separated sections — [#79](https://github.com/ByHandi/tautree/issues/79)
+- [x] Moderation that works on a phone — [#80](https://github.com/ByHandi/tautree/issues/80)
+
+**[v0.7.0](https://github.com/ByHandi/tautree/milestone/8) — Public page, landing page, and sign-in**
+
+- [ ] Readable colors for the preset page themes — [#81](https://github.com/ByHandi/tautree/issues/81)
+- [ ] Public page and share sheet — [#82](https://github.com/ByHandi/tautree/issues/82)
+- [ ] Landing page — [#83](https://github.com/ByHandi/tautree/issues/83)
+- [ ] Sign-in, onboarding, and not-found pages — [#84](https://github.com/ByHandi/tautree/issues/84)
+- [ ] README screenshots — [#85](https://github.com/ByHandi/tautree/issues/85)
 
 ---
 

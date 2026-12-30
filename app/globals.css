@@ -23,7 +23,14 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-destructive-fill: var(--destructive-fill);
+  --color-destructive-soft: var(--destructive-soft);
   --color-destructive: var(--destructive);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning: var(--warning);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand: var(--brand);
+  --color-raised: var(--raised);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -31,6 +38,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -38,91 +46,119 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* Controls use `md` (8px), cards and rows `lg` (12px), dialogs `xl` (16px). */
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  /* Type roles that Tailwind's scale doesn't cover. h2 is `text-xl`, h3 `text-base`, labels
+     `text-sm`, captions `text-xs`. New names also go in `lib/utils.ts`, so `cn` can merge them. */
+  --text-display: 3.75rem;
+  --text-display--line-height: 4rem;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.25rem;
+  --text-stat: 1.75rem;
+  --text-stat--line-height: 2.125rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.849 0.1816 161.89);
-  --primary-foreground: oklch(0.145 0 0);
-  /* Supporting tokens tinted toward the primary's green hue (~162) at low
-     chroma so the chrome reads as a cohesive green-gray, not blue. */
-  --secondary: oklch(0.96 0.022 162);
-  --secondary-foreground: oklch(0.25 0.035 165);
-  --muted: oklch(0.965 0.016 162);
-  --muted-foreground: oklch(0.5 0.035 165);
-  --accent: oklch(0.93 0.05 165);
-  --accent-foreground: oklch(0.25 0.045 165);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.89 0.022 165);
-  --input: oklch(0.89 0.022 165);
-  --ring: oklch(0.849 0.1816 161.89);
-  /* Sequential mint → teal → cyan ramp, anchored on the primary. */
-  --chart-1: oklch(0.849 0.1816 161.89);
+  --background: #f5f8f6;
+  --foreground: #0e1814;
+  --card: #ffffff;
+  --card-foreground: #0e1814;
+  --popover: #ffffff;
+  --popover-foreground: #0e1814;
+  --primary: #4fe8aa;
+  --primary-hover: #36d696;
+  --primary-foreground: #07130e;
+  /* Mint is too light to read on a light background, so selection, switches, and charts use brand. */
+  --brand: #0a7a55;
+  --brand-foreground: #ffffff;
+  --secondary: #ecf1ee;
+  --secondary-foreground: #0e1814;
+  --muted: #ecf1ee;
+  --muted-foreground: #52645c;
+  --raised: #ffffff;
+  --accent: #ddf6ea;
+  --accent-foreground: #0e1814;
+  --warning: #8a5200;
+  --warning-soft: #fcefd5;
+  /* destructive is for text; solid danger buttons use destructive-fill. */
+  --destructive: #be2f2b;
+  --destructive-soft: #fce7e5;
+  --destructive-fill: #be2f2b;
+  --border: #dbe4df;
+  /* Darker than border: a field needs a 3:1 outline. */
+  --input: #7e9187;
+  --ring: #0a7a55;
+  --chart-1: #0a7a55;
   --chart-2: oklch(0.74 0.14 175);
   --chart-3: oklch(0.68 0.12 190);
   --chart-4: oklch(0.62 0.11 205);
   --chart-5: oklch(0.56 0.1 220);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0.01 162);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.849 0.1816 161.89);
-  --sidebar-primary-foreground: oklch(0.145 0 0);
-  --sidebar-accent: oklch(0.93 0.05 165);
-  --sidebar-accent-foreground: oklch(0.25 0.045 165);
-  --sidebar-border: oklch(0.89 0.022 165);
-  --sidebar-ring: oklch(0.849 0.1816 161.89);
+  --radius: 0.75rem;
+  --sidebar: #f5f8f6;
+  --sidebar-foreground: #0e1814;
+  --sidebar-primary: #4fe8aa;
+  --sidebar-primary-foreground: #07130e;
+  --sidebar-accent: #ddf6ea;
+  --sidebar-accent-foreground: #0e1814;
+  --sidebar-border: #dbe4df;
+  --sidebar-ring: #0a7a55;
 }
 
 .dark {
-  --background: oklch(0.2046 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.24 0.03 165);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.24 0.03 165);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.849 0.1816 161.89);
-  --primary-foreground: oklch(0.145 0 0);
-  /* Same green-hued (~165) low-chroma tint as light mode, for the dark chrome. */
-  --secondary: oklch(0.28 0.03 165);
-  --secondary-foreground: oklch(0.96 0.013 162);
-  --muted: oklch(0.28 0.028 165);
-  --muted-foreground: oklch(0.74 0.032 165);
-  --accent: oklch(0.32 0.05 165);
-  --accent-foreground: oklch(0.96 0.013 162);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.45 0.03 165 / 45%);
-  --input: oklch(0.45 0.03 165 / 55%);
-  --ring: oklch(0.849 0.1816 161.89);
-  --chart-1: oklch(0.849 0.1816 161.89);
+  --background: #0b1310;
+  --foreground: #edf5f1;
+  --card: #121c18;
+  --card-foreground: #edf5f1;
+  --popover: #121c18;
+  --popover-foreground: #edf5f1;
+  --primary: #4fe8aa;
+  --primary-hover: #74f0bf;
+  --primary-foreground: #07130e;
+  --brand: #4fe8aa;
+  --brand-foreground: #07130e;
+  --secondary: #1a2722;
+  --secondary-foreground: #edf5f1;
+  --muted: #1a2722;
+  --muted-foreground: #9db0a7;
+  --raised: #30453c;
+  --accent: #163528;
+  --accent-foreground: #edf5f1;
+  --warning: #f2be62;
+  --warning-soft: #38290f;
+  --destructive: #ff8f87;
+  --destructive-soft: #3d1c1b;
+  --destructive-fill: #c93a35;
+  --border: #263630;
+  --input: #5f7a6e;
+  --ring: #4fe8aa;
+  --chart-1: #4fe8aa;
   --chart-2: oklch(0.76 0.14 175);
   --chart-3: oklch(0.7 0.12 190);
   --chart-4: oklch(0.64 0.11 205);
   --chart-5: oklch(0.58 0.1 220);
-  --sidebar: oklch(0.19 0.03 165);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.849 0.1816 161.89);
-  --sidebar-primary-foreground: oklch(0.145 0 0);
-  --sidebar-accent: oklch(0.32 0.05 165);
-  --sidebar-accent-foreground: oklch(0.96 0.013 162);
-  --sidebar-border: oklch(0.45 0.03 165 / 45%);
-  --sidebar-ring: oklch(0.849 0.1816 161.89);
+  --sidebar: #0b1310;
+  --sidebar-foreground: #edf5f1;
+  --sidebar-primary: #4fe8aa;
+  --sidebar-primary-foreground: #07130e;
+  --sidebar-accent: #163528;
+  --sidebar-accent-foreground: #edf5f1;
+  --sidebar-border: #263630;
+  --sidebar-ring: #4fe8aa;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
 
   body {
@@ -131,5 +167,19 @@
 
   html {
     @apply font-sans;
+  }
+}
+
+:root {
+  /* 60px of tabs and the border; see components/app-tab-bar.tsx. */
+  --tab-bar-height: 3.8125rem;
+}
+
+/* Where the mobile bars cover the top and bottom of the screen, keep a focused field and the
+   notifications clear of them. */
+@media (width < 48rem) {
+  html:has([data-slot="app-tab-bar"]) {
+    --toast-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + 0.75rem);
+    scroll-padding-block: 4.5rem calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + 1rem);
   }
 }

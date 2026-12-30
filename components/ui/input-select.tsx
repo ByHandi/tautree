@@ -59,7 +59,7 @@ function InputSelect(props: InputSelectProps) {
   const describedBy = [descriptionId, errorId].filter(Boolean).join(" ");
 
   return (
-    <Field className={cn("gap-1", [className, classNames?.base])}>
+    <Field className={cn("gap-1.5", [className, classNames?.base])}>
       {label && (
         <FieldLabel
           htmlFor={triggerId}
@@ -102,7 +102,7 @@ function InputSelect(props: InputSelectProps) {
       )}
 
       {errorMessage && (
-        <FieldError id={errorId} className="text-xs">
+        <FieldError id={errorId} className="text-small">
           {errorMessage}
         </FieldError>
       )}

@@ -3,11 +3,15 @@ import { describe, expect, it } from "vitest";
 import {
   THUMBNAIL_MAX_CHARS,
   TITLE_MAX,
+  describeLinkDeletion,
+  displayUrl,
+  groupLinks,
   isLinkLive,
   normalizeUrl,
   parseLinkKind,
   parseSchedule,
   parseThumbnail,
+  splitFeatured,
   validateTitle,
 } from "./links";
 
@@ -183,5 +187,99 @@ describe("normalizeUrl", () => {
   it("rejects hosts without a dot (e.g. localhost)", () => {
     expect(normalizeUrl("localhost")).toMatchObject({ ok: false });
     expect(normalizeUrl("https://localhost")).toMatchObject({ ok: false });
+  });
+});
+
+describe("splitFeatured", () => {
+  const link = (id: string, type: "LINK" | "HEADER" | "EMBED", featured = false) => ({
+    id,
+    type,
+    featured,
+  });
+
+  it("pins featured links and keeps the order of both groups", () => {
+    const { heroes, rest } = splitFeatured([
+      link("a", "LINK"),
+      link("b", "LINK", true),
+      link("c", "HEADER"),
+      link("d", "LINK", true),
+      link("e", "EMBED"),
+    ]);
+    expect(heroes.map((l) => l.id)).toEqual(["b", "d"]);
+    expect(rest.map((l) => l.id)).toEqual(["a", "c", "e"]);
+  });
+
+  it("never pins a header or an embed", () => {
+    const { heroes, rest } = splitFeatured([link("a", "HEADER", true), link("b", "EMBED", true)]);
+    expect(heroes).toEqual([]);
+    expect(rest).toHaveLength(2);
+  });
+});
+
+describe("describeLinkDeletion", () => {
+  it("names the link and the clicks that go with it", () => {
+    const text = describeLinkDeletion({ type: "LINK", title: "Online store", clicks: 286 });
+    expect(text).toEqual({
+      title: "Delete “Online store”?",
+      description:
+        "It will be permanently deleted from your page, along with its 286 clicks. This can’t be undone.",
+      confirmLabel: "Delete link",
+    });
+  });
+
+  it("leaves the clicks out when there are none, and for headers and embeds", () => {
+    for (const link of [
+      { type: "LINK" as const, title: "New", clicks: 0 },
+      { type: "HEADER" as const, title: "Shop", clicks: 3 },
+      { type: "EMBED" as const, title: "Video", clicks: 3 },
+    ]) {
+      expect(describeLinkDeletion(link).description).not.toContain("click");
+    }
+  });
+
+  it("calls a header a header", () => {
+    expect(describeLinkDeletion({ type: "HEADER", title: "Shop", clicks: 0 }).confirmLabel).toBe(
+      "Delete header",
+    );
+  });
+});
+
+describe("groupLinks", () => {
+  const item = (id: string, type: "LINK" | "HEADER" | "EMBED" = "LINK") => ({ id, type });
+  const ids = (items: { id: string; type: "LINK" | "HEADER" | "EMBED" }[]) =>
+    groupLinks(items).map((g) => [g.header?.id ?? null, ...g.links.map((l) => l.id)]);
+
+  it("returns nothing for an empty list", () => {
+    expect(groupLinks([])).toEqual([]);
+  });
+
+  it("keeps links without any header in one group", () => {
+    expect(ids([item("a"), item("b", "EMBED")])).toEqual([[null, "a", "b"]]);
+  });
+
+  it("separates links before the first header", () => {
+    expect(ids([item("a"), item("h", "HEADER"), item("b"), item("c")])).toEqual([
+      [null, "a"],
+      ["h", "b", "c"],
+    ]);
+  });
+
+  it("keeps an empty header", () => {
+    expect(ids([item("a"), item("h", "HEADER")])).toEqual([[null, "a"], ["h"]]);
+  });
+
+  it("handles two headers in a row", () => {
+    expect(ids([item("h", "HEADER"), item("i", "HEADER"), item("a")])).toEqual([["h"], ["i", "a"]]);
+  });
+});
+
+describe("displayUrl", () => {
+  it("drops the scheme, www, and a lone slash", () => {
+    expect(displayUrl("https://www.instagram.com/nadia")).toBe("instagram.com/nadia");
+    expect(displayUrl("http://example.com/")).toBe("example.com");
+  });
+
+  it("keeps the rest as it is", () => {
+    expect(displayUrl("https://example.com/a/?b=/")).toBe("example.com/a/?b=/");
   });
 });

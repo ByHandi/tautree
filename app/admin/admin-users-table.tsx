@@ -1,197 +1,198 @@
 "use client";
 
+import Form from "next/form";
 import Link from "next/link";
 
-import { useState, useTransition } from "react";
-import { toast } from "sonner";
+import { type ModeratedUser, useUserModeration } from "./use-user-moderation";
 
-import { deleteUser, setSuspended } from "./actions";
-
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import Icon from "@/components/ui/icon";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export type AdminUserRow = {
-  id: string;
-  username: string | null;
-  email: string;
-  name: string | null;
+export type AdminUserRow = ModeratedUser & {
   role: "USER" | "ADMIN";
-  suspended: boolean;
-  createdAt: string;
-  linkCount: number;
   clicks: number;
   isSelf: boolean;
 };
 
-export function AdminUsersTable({ rows, query }: { rows: AdminUserRow[]; query: string }) {
-  const [deleting, setDeleting] = useState<AdminUserRow | null>(null);
-  const [pendingId, setPendingId] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+type RowProps = { user: AdminUserRow; moderation: ReturnType<typeof useUserModeration> };
 
-  function handleSuspend(user: AdminUserRow) {
-    setPendingId(user.id);
-    startTransition(async () => {
-      const res = await setSuspended(user.id, !user.suspended);
-      setPendingId(null);
-      if (res.error) toast.error(res.error);
-      else toast.success(user.suspended ? "Account un-suspended." : "Account suspended.");
-    });
-  }
+const suspendLabel = (user: AdminUserRow) => (user.suspended ? "Unsuspend" : "Suspend");
+const nameOf = (user: AdminUserRow) => (user.username ? `@${user.username}` : user.email);
 
-  function handleDelete() {
-    if (!deleting) return;
-    const id = deleting.id;
-    startTransition(async () => {
-      const res = await deleteUser(id);
-      if (res.error) {
-        toast.error(res.error);
-      } else {
-        toast.success("User deleted.");
-        setDeleting(null);
-      }
-    });
-  }
+function Identity({ user }: { user: AdminUserRow }) {
+  return (
+    <div className="flex min-w-0 flex-col">
+      <span className="flex min-w-0 items-center gap-2">
+        <Link
+          href={`/admin/users/${user.id}`}
+          className={cn(
+            "truncate rounded-sm font-medium outline-none hover:underline focus-visible:outline-2 focus-visible:outline-ring",
+            !user.username && "font-normal text-muted-foreground",
+          )}
+        >
+          {user.username ? `@${user.username}` : "No username"}
+        </Link>
+        {user.role === "ADMIN" && <Badge>Admin</Badge>}
+      </span>
+      <span className="truncate text-small text-muted-foreground">{user.email}</span>
+    </div>
+  );
+}
+
+function StatusBadge({ suspended }: { suspended: boolean }) {
+  return <Badge tone={suspended ? "danger" : "brand"}>{suspended ? "Suspended" : "Active"}</Badge>;
+}
+
+function TableRow({ user, moderation }: RowProps) {
+  const isSuspending = moderation.isSuspending(user);
 
   return (
-    <div className="flex flex-col gap-4">
-      <form action="/admin" className="flex gap-2">
-        <input
-          type="search"
-          name="q"
-          defaultValue={query}
-          placeholder="Search username, email, or name…"
-          className="h-9 flex-1 rounded-md border bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
+    <tr className="border-t">
+      {/* `max-w-0` with a full width lets the long names truncate instead of widening the table. */}
+      <td className="w-full max-w-0 py-3 pl-5">
+        <Identity user={user} />
+      </td>
+      <td className="px-4 text-right tabular-nums">{user.linkCount.toLocaleString("en-US")}</td>
+      <td className="px-4 text-right tabular-nums">{user.clicks.toLocaleString("en-US")}</td>
+      <td className="px-4">
+        <StatusBadge suspended={user.suspended} />
+      </td>
+      <td className="py-3 pr-4 pl-4">
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="outline"
+            disabled={user.isSelf || isSuspending}
+            onClick={() => moderation.toggleSuspended(user)}
+            aria-label={`${suspendLabel(user)} ${nameOf(user)}`}
+            title={user.isSelf ? "You can’t suspend your own account." : undefined}
+          >
+            {isSuspending && <Spinner />}
+            {suspendLabel(user)}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            disabled={user.isSelf}
+            onClick={() => moderation.askToDelete(user)}
+            aria-label={`Delete ${nameOf(user)}`}
+            title={user.isSelf ? "You can’t delete your own account." : undefined}
+          >
+            <Icon name="trash-2" className="text-muted-foreground" />
+          </Button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+function ListRow({ user, moderation }: RowProps) {
+  return (
+    <li className="flex items-center gap-2 border-t py-3 pr-2 pl-4 first:border-t-0">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <Identity user={user} />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-muted-foreground">
+          <StatusBadge suspended={user.suspended} />
+          <span>{formatCount(user.linkCount, "link")}</span>
+          <span>{formatCount(user.clicks, "click")}</span>
+        </div>
+      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-11"
+            disabled={user.isSelf}
+            aria-label={`Actions for ${nameOf(user)}`}
+          >
+            {moderation.isSuspending(user) ? <Spinner /> : <Icon name="ellipsis" />}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem onSelect={() => moderation.toggleSuspended(user)}>
+            <Icon name={user.suspended ? "circle-check" : "ban"} />
+            {suspendLabel(user)}
+          </DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onSelect={() => moderation.askToDelete(user)}>
+            <Icon name="trash-2" />
+            Delete user
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </li>
+  );
+}
+
+export function AdminUsersTable({ rows, query }: { rows: AdminUserRow[]; query: string }) {
+  const moderation = useUserModeration();
+
+  return (
+    <div className="@container flex flex-col gap-4">
+      <Form action="/admin" className="flex gap-2">
+        <InputGroup className="flex-1">
+          <InputGroupAddon>
+            <Icon name="search" />
+          </InputGroupAddon>
+          <InputGroupInput
+            // Follow the address bar, e.g. when going back from a search.
+            key={query}
+            type="search"
+            name="q"
+            defaultValue={query}
+            placeholder="Search username, email, or name"
+            aria-label="Search users"
+          />
+        </InputGroup>
         <Button type="submit" variant="outline">
-          <Icon name="search" />
           Search
         </Button>
-      </form>
+      </Form>
 
       {rows.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-12 text-center text-sm text-muted-foreground">
+        <p className="rounded-lg border bg-card px-6 py-12 text-center text-body wrap-anywhere text-muted-foreground">
           {query ? `No users match “${query}”.` : "No users yet."}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <table className="w-full text-sm">
-            <thead className="border-b bg-muted/50 text-left text-xs text-muted-foreground">
-              <tr>
-                <th className="px-3 py-2 font-medium">User</th>
-                <th className="px-3 py-2 font-medium">Links</th>
-                <th className="px-3 py-2 font-medium">Clicks</th>
-                <th className="px-3 py-2 font-medium">Status</th>
-                <th className="px-3 py-2 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((u) => (
-                <tr key={u.id} className="border-b last:border-0">
-                  <td className="px-3 py-2">
-                    <div className="flex flex-col">
-                      <span className="flex items-center gap-1.5 font-medium">
-                        {u.username ? (
-                          <Link href={`/admin/users/${u.id}`} className="hover:underline">
-                            @{u.username}
-                          </Link>
-                        ) : (
-                          <Link
-                            href={`/admin/users/${u.id}`}
-                            className="text-muted-foreground italic hover:underline"
-                          >
-                            no username
-                          </Link>
-                        )}
-                        {u.role === "ADMIN" && (
-                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary uppercase">
-                            Admin
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-xs text-muted-foreground">{u.email}</span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 tabular-nums">{u.linkCount}</td>
-                  <td className="px-3 py-2 tabular-nums">{u.clicks}</td>
-                  <td className="px-3 py-2">
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
-                        u.suspended
-                          ? "bg-destructive/10 text-destructive"
-                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "size-1.5 rounded-full",
-                          u.suspended ? "bg-destructive" : "bg-emerald-500",
-                        )}
-                      />
-                      {u.suspended ? "Suspended" : "Active"}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center justify-end gap-1">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={u.isSelf || (isPending && pendingId === u.id)}
-                        onClick={() => handleSuspend(u)}
-                        title={u.isSelf ? "You can't suspend yourself" : undefined}
-                      >
-                        {isPending && pendingId === u.id && <Spinner />}
-                        {u.suspended ? "Un-suspend" : "Suspend"}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        disabled={u.isSelf}
-                        onClick={() => setDeleting(u)}
-                        aria-label="Delete user"
-                        title={u.isSelf ? "You can't delete yourself" : "Delete user"}
-                      >
-                        <Icon name="trash-2" className="text-destructive" />
-                      </Button>
-                    </div>
-                  </td>
+        <>
+          <div className="hidden overflow-hidden rounded-lg border bg-card @2xl:block">
+            <table className="w-full text-sm">
+              <thead className="text-left text-small text-muted-foreground">
+                <tr>
+                  <th className="py-2.5 pl-5 font-normal">User</th>
+                  <th className="px-4 text-right font-normal">Links</th>
+                  <th className="px-4 text-right font-normal">Clicks</th>
+                  <th className="px-4 font-normal">Status</th>
+                  <th className="pr-5 pl-4 text-right font-normal">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {rows.map((user) => (
+                  <TableRow key={user.id} user={user} moderation={moderation} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <ul className="overflow-hidden rounded-lg border bg-card text-sm @2xl:hidden">
+            {rows.map((user) => (
+              <ListRow key={user.id} user={user} moderation={moderation} />
+            ))}
+          </ul>
+        </>
       )}
 
-      <Dialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete user?</DialogTitle>
-            <DialogDescription>
-              {deleting?.username ? `@${deleting.username}` : deleting?.email} and all their links
-              and analytics will be permanently deleted. This can’t be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleting(null)} disabled={isPending}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
-              {isPending && <Spinner />}
-              Delete
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {moderation.dialog}
     </div>
   );
 }

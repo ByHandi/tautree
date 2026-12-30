@@ -1,14 +1,24 @@
 import { redirect } from "next/navigation";
 
-import { format } from "date-fns";
+import { ClicksChart } from "./clicks-chart";
 
 import { auth } from "@/auth";
 import { AnalyticsRangePicker } from "@/components/analytics-range-picker";
+import { PageHeader } from "@/components/page-header";
+import { BarRow } from "@/components/ui/bar-row";
 import { buttonVariants } from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
-import { dayKey, resolveRange } from "@/lib/analytics";
+import { SectionCard } from "@/components/ui/section-card";
+import { StatGroup } from "@/components/ui/stat-group";
+import { dayKey, dayKeys, groupSources, resolveRange } from "@/lib/analytics";
 import { db } from "@/lib/db";
 import { cn } from "@/lib/utils";
+
+const SOURCES_SHOWN = 6;
+
+function EmptyNote({ children }: { children: React.ReactNode }) {
+  return <p className="py-6 text-center text-body text-muted-foreground">{children}</p>;
+}
 
 export default async function AnalyticsPage({
   searchParams,
@@ -27,7 +37,7 @@ export default async function AnalyticsPage({
     db.link.findMany({
       where: { userId },
       orderBy: { clicks: "desc" },
-      select: { id: true, title: true, clicks: true, isActive: true },
+      select: { id: true, type: true, title: true, clicks: true, isActive: true },
     }),
     db.$queryRaw<{ day: Date; count: number }[]>`
       SELECT date_trunc('day', ce.created_at) AS day, count(*)::int AS count
@@ -45,15 +55,12 @@ export default async function AnalyticsPage({
   const totalClicks = links.reduce((sum, l) => sum + l.clicks, 0);
   const windowClicks = daily.reduce((sum, r) => sum + r.count, 0);
 
-  // Build a continuous day-by-day series across the window, filling gaps with 0.
+  // A continuous day-by-day series across the window, filling gaps with 0.
   const counts = new Map(daily.map((r) => [dayKey(new Date(r.day)), r.count]));
-  const series = Array.from({ length: days }, (_, i) => {
-    const d = new Date(since);
-    d.setDate(since.getDate() + i);
-    return { date: d, count: counts.get(dayKey(d)) ?? 0 };
-  });
-  const maxCount = Math.max(1, ...series.map((s) => s.count));
-  const maxLinkClicks = Math.max(1, ...links.map((l) => l.clicks));
+  const series = dayKeys(since, days).map((day) => ({ day, count: counts.get(day) ?? 0 }));
+  // Headers and embeds can't be clicked.
+  const clickable = links.filter((l) => l.type === "LINK");
+  const maxLinkClicks = Math.max(1, ...clickable.map((l) => l.clicks));
 
   // Device split — always show all three buckets, ordered consistently.
   const deviceCount = (d: string) => deviceRows.find((r) => r.device === d)?._count._all ?? 0;
@@ -65,165 +72,107 @@ export default async function AnalyticsPage({
     ] as const
   ).map((d) => ({ ...d, count: deviceCount(d.key) }));
 
-  // Top traffic sources (null referrer = direct), busiest first.
-  const sources = referrerRows
-    .map((r) => ({ label: r.referrer ?? "Direct", count: r._count._all }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 6);
+  // Group before cutting the list, or a platform's smaller hosts would be dropped from its total.
+  const sources = groupSources(
+    referrerRows.map((r) => ({ referrer: r.referrer, count: r._count._all })),
+  ).slice(0, SOURCES_SHOWN);
   const maxSource = Math.max(1, ...sources.map((s) => s.count));
 
   const stats = [
-    { label: "Views (period)", value: totalViews, icon: "eye" as const },
-    { label: "Clicks (period)", value: windowClicks, icon: "trending-up" as const },
+    { label: "Views in period", value: totalViews, icon: "eye" as const },
+    { label: "Clicks in period", value: windowClicks, icon: "mouse-pointer-click" as const },
     { label: "Total clicks", value: totalClicks, icon: "mouse-pointer-click" as const },
-    { label: "Total links", value: links.length, icon: "link" as const },
+    {
+      label: "Total links",
+      value: links.filter((l) => l.type !== "HEADER").length,
+      icon: "link" as const,
+    },
   ];
 
+  const range = { from: dayKey(since), to: dayKey(until) };
+
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
-          <p className="text-sm text-muted-foreground">
-            {format(since, "MMM d, yyyy")} – {format(until, "MMM d, yyyy")} · {days} days
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <AnalyticsRangePicker
-            from={format(since, "yyyy-MM-dd")}
-            to={format(until, "yyyy-MM-dd")}
-          />
-          <a
-            href={`/dashboard/analytics/export?from=${format(since, "yyyy-MM-dd")}&to=${format(until, "yyyy-MM-dd")}`}
-            className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
-            aria-label="Export CSV"
-            title="Export CSV"
-          >
-            <Icon name="download" />
-          </a>
-        </div>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Analytics"
+        description="Counted without cookies, IP addresses, or visitor profiles."
+        actions={
+          <>
+            <AnalyticsRangePicker {...range} />
+            <a
+              href={`/dashboard/analytics/export?from=${range.from}&to=${range.to}`}
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              <Icon name="download" />
+              Export CSV
+            </a>
+          </>
+        }
+      />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
-            <span className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Icon name={stat.icon} className="size-4" />
-              {stat.label}
-            </span>
-            <span className="text-3xl font-semibold tracking-tight">{stat.value}</span>
-          </div>
-        ))}
-      </div>
+      <StatGroup stats={stats} />
 
-      <section className="flex flex-col gap-4 rounded-lg border bg-card p-5">
-        <h2 className="text-sm font-medium">Clicks per day</h2>
+      <SectionCard title="Clicks per day">
         {windowClicks === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">
-            No clicks in this period yet.
-          </p>
+          <EmptyNote>No clicks in this period yet.</EmptyNote>
         ) : (
-          <div className="flex h-40 items-end gap-1">
-            {series.map((s) => (
-              <div
-                key={s.date.toISOString()}
-                className="group flex flex-1 flex-col items-center justify-end"
-                title={`${s.date.toLocaleDateString("en-US", { day: "numeric", month: "short" })}: ${s.count} clicks`}
-              >
-                <div
-                  className="w-full rounded-sm bg-primary/80 transition-colors group-hover:bg-primary"
-                  style={{
-                    height: `${(s.count / maxCount) * 100}%`,
-                    minHeight: s.count > 0 ? 2 : 0,
-                  }}
-                />
-              </div>
-            ))}
-          </div>
+          <ClicksChart data={series} />
         )}
-      </section>
+      </SectionCard>
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-          <h2 className="text-sm font-medium">Top sources</h2>
+      <div className="grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <SectionCard title="Top sources" description="Where visitors came from.">
           {sources.length === 0 ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">No views yet.</p>
+            <EmptyNote>No views in this period yet.</EmptyNote>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-4">
               {sources.map((s) => (
-                <li key={s.label} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="truncate">{s.label}</span>
-                    <span className="shrink-0 font-medium tabular-nums">{s.count}</span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${(s.count / maxSource) * 100}%` }}
-                    />
-                  </div>
-                </li>
+                <BarRow key={s.label} label={s.label} value={s.count} share={s.count / maxSource} />
               ))}
             </ul>
           )}
-        </section>
+        </SectionCard>
 
-        <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-          <h2 className="text-sm font-medium">Devices</h2>
+        <SectionCard title="Devices" description="Share of views.">
           {totalViews === 0 ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">No views yet.</p>
+            <EmptyNote>No views in this period yet.</EmptyNote>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-4">
               {devices.map((d) => (
-                <li key={d.key} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="flex items-center gap-2">
-                      <Icon name={d.icon} className="size-4 text-muted-foreground" />
-                      {d.label}
-                    </span>
-                    <span className="shrink-0 font-medium tabular-nums">
-                      {Math.round((d.count / totalViews) * 100)}%
-                    </span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${(d.count / totalViews) * 100}%` }}
-                    />
-                  </div>
-                </li>
+                <BarRow
+                  key={d.key}
+                  label={d.label}
+                  icon={d.icon}
+                  value={`${Math.round((d.count / totalViews) * 100)}%`}
+                  share={d.count / totalViews}
+                />
               ))}
             </ul>
           )}
-        </section>
-      </div>
+        </SectionCard>
 
-      <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-        <h2 className="text-sm font-medium">Clicks per link</h2>
-        {links.length === 0 ? (
-          <p className="py-4 text-center text-sm text-muted-foreground">No links yet.</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {links.map((link) => (
-              <li key={link.id} className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className={cn("truncate", !link.isActive && "text-muted-foreground")}>
-                    {link.title}
-                    {!link.isActive && " (inactive)"}
-                  </span>
-                  <span className="shrink-0 font-medium tabular-nums">{link.clicks}</span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${(link.clicks / maxLinkClicks) * 100}%` }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <SectionCard
+          title="Clicks per link"
+          description="All time."
+          className="lg:max-xl:col-span-2"
+        >
+          {clickable.length === 0 ? (
+            <EmptyNote>No links yet.</EmptyNote>
+          ) : (
+            <ul className="flex flex-col gap-4">
+              {clickable.map((link) => (
+                <BarRow
+                  key={link.id}
+                  label={link.isActive ? link.title : `${link.title} (inactive)`}
+                  value={link.clicks}
+                  share={link.clicks / maxLinkClicks}
+                  muted={!link.isActive}
+                />
+              ))}
+            </ul>
+          )}
+        </SectionCard>
+      </div>
     </div>
   );
 }

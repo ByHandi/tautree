@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import type { DateRange } from "react-day-picker";
 
 import { DateRangePicker } from "@/components/ui/date-range-picker";
@@ -13,7 +13,9 @@ import { DateRangePicker } from "@/components/ui/date-range-picker";
  */
 export function AnalyticsRangePicker({ from, to }: { from: string; to: string }) {
   const router = useRouter();
-  const value: DateRange = { from: new Date(from), to: new Date(to) };
+  // `parseISO` reads a plain date as a day in the visitor's time zone, which is what the calendar
+  // shows; `new Date` would read it as UTC and could land on the day before.
+  const value: DateRange = { from: parseISO(from), to: parseISO(to) };
 
   function onValueChange(range: DateRange | undefined) {
     if (!range?.from || !range?.to) return;
@@ -27,7 +29,8 @@ export function AnalyticsRangePicker({ from, to }: { from: string; to: string })
   return (
     <DateRangePicker
       popoverAlign="end"
-      className="max-w-xs"
+      dateFormat="MMM d, y"
+      className="md:max-w-xs"
       value={value}
       onValueChange={onValueChange}
       numberOfMonths={2}
