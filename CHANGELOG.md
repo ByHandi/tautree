@@ -51,10 +51,12 @@ When a milestone is complete, release it (details in
   code, followed by your most clicked links. "Total links" no longer counts headers.
 - On the Appearance page, "Save changes" stays at the top, and themes can be picked with the arrow
   keys. The live preview replaces the sample buttons.
+- Settings is split into clear sections for your profile, social icons, and contact card, each with
+  its own save button.
 
 ### Fixed
 
-- The link form keeps what you typed when it can't be saved.
+- The link form, your profile, and new social icons keep what you typed when they can't be saved.
 - Saving, adding, or deleting something no longer sometimes gets stuck on the loading spinner. The
   change was saved, but the page didn't show it until you clicked or typed something else.
 - The bars in the "Clicks per day" chart on the Analytics page now match each day's clicks. Every
@@ -78,7 +80,7 @@ variables or Docker Compose changes.
 
 - "Save contact" button on the public page that downloads a vCard (`.vcf`) with the owner's name,
   bio, profile link, and optional phone, public email, organization, and job title. It's opt-in
-  from the new Contact card section on the Profile page. The contact details are only served by
+  from the new Contact card section on the Settings page. The contact details are only served by
   the download (`/api/vcard/<username>`), never included in the page itself.
 
 ### Security

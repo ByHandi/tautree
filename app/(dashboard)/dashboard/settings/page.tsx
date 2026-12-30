@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ContactCardForm } from "./contact-card-form";
@@ -10,7 +9,6 @@ import { PageHeader } from "@/components/page-header";
 import { PreviewLayout } from "@/components/page-preview";
 import { db } from "@/lib/db";
 import { getPreview } from "@/lib/preview";
-import { APP_DOMAIN } from "@/lib/site";
 
 export default async function SettingsPage() {
   const session = await auth();
@@ -41,25 +39,12 @@ export default async function SettingsPage() {
       header={
         <PageHeader
           title="Settings"
-          description={
-            <>
-              Your public profile at{" "}
-              <Link
-                href={`/${user.username}`}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-brand hover:underline"
-              >
-                {APP_DOMAIN}/{user.username}
-              </Link>
-              .
-            </>
-          }
+          description="Your profile, social icons, and contact details."
         />
       }
       preview={preview}
     >
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex flex-col gap-6">
         <SettingsForm
           username={user.username}
           name={user.name}

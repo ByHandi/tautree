@@ -38,13 +38,13 @@ export function ContactCardForm({
   return (
     <SectionCard
       title="Contact card"
-      description="Let visitors save you to their phone contacts with your name, bio, and profile link, plus the details below. Anyone who downloads your contact card can see them."
+      description="Visitors can save you to their phone contacts. Anyone who downloads the card can see these details."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <InputSwitch
           name="contactEnabled"
           label="Show a Save contact button"
-          description="Adds a button under your social icons on your public page."
+          description="Appears under your social icons."
           defaultChecked={contactEnabled}
         />
 
@@ -89,14 +89,16 @@ export function ContactCardForm({
           />
         </div>
 
-        {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
+        {state?.error && (
+          <p role="alert" className="text-sm text-destructive">
+            {state.error}
+          </p>
+        )}
 
-        <div className="flex justify-end">
-          <Button type="submit" disabled={isPending}>
-            {isPending && <Spinner />}
-            Save
-          </Button>
-        </div>
+        <Button type="submit" disabled={isPending} className="self-end max-md:self-stretch">
+          {isPending && <Spinner />}
+          Save contact card
+        </Button>
       </form>
     </SectionCard>
   );
