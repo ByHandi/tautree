@@ -17,6 +17,12 @@ When a milestone is complete, release it (details in
 
 ## [Unreleased]
 
+### Changed
+
+- New colors, type scale, and corner radius across the app, in light and dark mode. Text, field
+  outlines, and the keyboard focus ring now have enough contrast to read on every background.
+- The app font is now Onest instead of Inter. Public pages that use the "Sans" font change with it.
+
 ### Fixed
 
 - The bars in the "Clicks per day" chart on the Analytics page now match each day's clicks. Every

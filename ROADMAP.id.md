@@ -128,6 +128,33 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 - [x] Dependabot: bulanan, satu PR per ecosystem (npm, image Node di Dockerfile, actions) — [#19](https://github.com/ByHandi/tautree/issues/19)
 - [x] Project Claude skills (`add-feature`, `cut-release`) + `.claude/launch.json` — [#20](https://github.com/ByHandi/tautree/issues/20)
 
+## Fase 13 — Redesign ✨
+
+> Satu tampilan yang konsisten di semua layar, dibangun dari token dan komponen bersama, dan nyaman di HP.
+
+**[v0.6.0](https://github.com/ByHandi/tautree/milestone/7) — Design system, app shell, dashboard, dan admin**
+
+- [x] Bar harian di Analytics digambar proporsional dengan jumlah klik — [#69](https://github.com/ByHandi/tautree/issues/69)
+- [x] Design token dan font Onest: `--brand`, `--raised`, `--warning`, dkk. untuk light dan dark, teks 4.5:1 dan outline 3:1 — [#70](https://github.com/ByHandi/tautree/issues/70)
+- [ ] Komponen UI bersama: badge, segmented control, section card, stat group, bar row, dialog responsif — [#71](https://github.com/ByHandi/tautree/issues/71)
+- [ ] App shell dengan menu akun dan tab bar mobile, dipakai bareng dashboard dan Moderation — [#72](https://github.com/ByHandi/tautree/issues/72)
+- [ ] Live preview halaman di dashboard, tanpa menghitung view atau klik — [#73](https://github.com/ByHandi/tautree/issues/73)
+- [ ] Halaman Links yang dikelompokkan per header — [#74](https://github.com/ByHandi/tautree/issues/74)
+- [ ] Form link jadi bottom sheet di mobile, dan dialog hapus yang bilang apa yang hilang — [#75](https://github.com/ByHandi/tautree/issues/75)
+- [ ] Dashboard: kartu share dan link yang paling banyak diklik — [#76](https://github.com/ByHandi/tautree/issues/76)
+- [ ] Analytics: chart dengan skala dan tooltip, nama sumber yang mudah dibaca — [#77](https://github.com/ByHandi/tautree/issues/77)
+- [ ] Appearance: semua pilihan langsung kelihatan di live preview sebelum disimpan — [#78](https://github.com/ByHandi/tautree/issues/78)
+- [ ] Settings: section yang terpisah jelas — [#79](https://github.com/ByHandi/tautree/issues/79)
+- [ ] Moderation yang nyaman dipakai di HP — [#80](https://github.com/ByHandi/tautree/issues/80)
+
+**[v0.7.0](https://github.com/ByHandi/tautree/milestone/8) — Halaman publik, landing page, dan sign-in**
+
+- [ ] Warna tema preset yang mudah dibaca — [#81](https://github.com/ByHandi/tautree/issues/81)
+- [ ] Halaman publik dan share sheet — [#82](https://github.com/ByHandi/tautree/issues/82)
+- [ ] Landing page — [#83](https://github.com/ByHandi/tautree/issues/83)
+- [ ] Halaman sign-in, onboarding, dan not-found — [#84](https://github.com/ByHandi/tautree/issues/84)
+- [ ] Screenshot README — [#85](https://github.com/ByHandi/tautree/issues/85)
+
 ---
 
 ## Arsip — v1 (MVP, selesai)

@@ -64,7 +64,7 @@ export function OnboardingForm({ suggestion }: { suggestion: string }) {
 
   return (
     <form action={formAction} className="flex flex-col gap-2">
-      <div className="flex items-center rounded-md border border-input bg-transparent pl-2.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+      <div className="flex items-center rounded-md border border-input bg-transparent pl-2.5 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring">
         <span className="text-sm text-muted-foreground select-none">{APP_DOMAIN}/</span>
         <Input
           name="username"

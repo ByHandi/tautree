@@ -128,6 +128,33 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 - [x] Dependabot: monthly, one grouped PR per ecosystem (npm, Dockerfile Node image, actions) — [#19](https://github.com/ByHandi/tautree/issues/19)
 - [x] Project Claude skills (`add-feature`, `cut-release`) + `.claude/launch.json` — [#20](https://github.com/ByHandi/tautree/issues/20)
 
+## Phase 13 — Redesign ✨
+
+> One consistent look for every screen, built from shared tokens and components, and comfortable on a phone.
+
+**[v0.6.0](https://github.com/ByHandi/tautree/milestone/7) — Design system, app shell, dashboard, and admin**
+
+- [x] Daily bars in Analytics drawn proportional to clicks — [#69](https://github.com/ByHandi/tautree/issues/69)
+- [x] Design tokens and the Onest typeface: `--brand`, `--raised`, `--warning` and friends in light and dark, 4.5:1 text and 3:1 outlines — [#70](https://github.com/ByHandi/tautree/issues/70)
+- [ ] Shared UI components: badge, segmented control, section card, stat group, bar row, responsive dialog — [#71](https://github.com/ByHandi/tautree/issues/71)
+- [ ] App shell with an account menu and a mobile tab bar, shared by the dashboard and Moderation — [#72](https://github.com/ByHandi/tautree/issues/72)
+- [ ] Live page preview in the dashboard, without counting views or clicks — [#73](https://github.com/ByHandi/tautree/issues/73)
+- [ ] Links screen grouped by header — [#74](https://github.com/ByHandi/tautree/issues/74)
+- [ ] Link form as a bottom sheet on mobile, and a delete dialog that says what gets lost — [#75](https://github.com/ByHandi/tautree/issues/75)
+- [ ] Dashboard home: share card and most clicked links — [#76](https://github.com/ByHandi/tautree/issues/76)
+- [ ] Analytics: chart with a scale and tooltips, readable source names — [#77](https://github.com/ByHandi/tautree/issues/77)
+- [ ] Appearance: every choice shows in the live preview before saving — [#78](https://github.com/ByHandi/tautree/issues/78)
+- [ ] Settings: clearly separated sections — [#79](https://github.com/ByHandi/tautree/issues/79)
+- [ ] Moderation that works on a phone — [#80](https://github.com/ByHandi/tautree/issues/80)
+
+**[v0.7.0](https://github.com/ByHandi/tautree/milestone/8) — Public page, landing page, and sign-in**
+
+- [ ] Readable colors for the preset page themes — [#81](https://github.com/ByHandi/tautree/issues/81)
+- [ ] Public page and share sheet — [#82](https://github.com/ByHandi/tautree/issues/82)
+- [ ] Landing page — [#83](https://github.com/ByHandi/tautree/issues/83)
+- [ ] Sign-in, onboarding, and not-found pages — [#84](https://github.com/ByHandi/tautree/issues/84)
+- [ ] README screenshots — [#85](https://github.com/ByHandi/tautree/issues/85)
+
 ---
 
 ## Archive — v1 (MVP, done)
