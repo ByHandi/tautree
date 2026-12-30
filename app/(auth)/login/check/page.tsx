@@ -2,29 +2,24 @@ import Link from "next/link";
 
 import type { Metadata } from "next";
 
+import { CenteredPage } from "@/components/centered-page";
 import { buttonVariants } from "@/components/ui/button";
-import Icon from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Check your email — Tautree",
 };
 
+/** Doesn't name the address: the page doesn't know it, and it shouldn't be in the URL. */
 export default function CheckEmailPage() {
   return (
-    <div className="flex w-full flex-col items-center gap-4 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-accent text-brand">
-        <Icon name="mail-check" className="size-6" />
-      </span>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold tracking-tight">Check your email</h1>
-        <p className="text-sm text-muted-foreground">
-          We’ve sent you a sign-in link. Open your email and click the link to continue.
-        </p>
-      </div>
-      <Link href="/login" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
+    <CenteredPage
+      title="Check your email"
+      description="We sent you a sign-in link. Open it to continue, and check your spam folder if it’s not there."
+    >
+      <Link href="/login" className={cn(buttonVariants({ variant: "outline" }))}>
         Back to sign in
       </Link>
-    </div>
+    </CenteredPage>
   );
 }

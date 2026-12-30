@@ -30,6 +30,14 @@ When a milestone is complete, release it (details in
   address.
 - A new landing page that shows what you get: sample pages in different themes, a group of links, and
   a clicks chart, all drawn with your instance's own address.
+- Sign-in, onboarding, and the not-found and error pages share one simple layout. The email and
+  username fields have labels, their errors are read out by screen readers, and a rejected email
+  address stays in its field. Onboarding now says that the username can't be changed later; it used
+  to say the opposite.
+
+### Security
+
+- Email addresses no longer end up in the server logs when a sign-in email can't be sent.
 
 ## [0.6.0] - 2026-12-30
 
