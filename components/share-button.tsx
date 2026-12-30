@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import Icon from "@/components/ui/icon";
+import { useSharePage } from "@/hooks/use-share-page";
 
 /**
  * Share a public page, opened by the button passed as `children`. Lets people copy the
@@ -31,26 +31,7 @@ export function ShareDialog({
 }) {
   const [open, setOpen] = useState(false);
 
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      toast.success("Link copied");
-    } catch {
-      toast.error("Couldn't copy the link");
-    }
-  }
-
-  async function share() {
-    if (typeof navigator !== "undefined" && navigator.share) {
-      try {
-        await navigator.share({ title: `@${username}`, url });
-      } catch {
-        // user dismissed the share sheet — ignore
-      }
-    } else {
-      void copy();
-    }
-  }
+  const { copy, share } = useSharePage({ url, username });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

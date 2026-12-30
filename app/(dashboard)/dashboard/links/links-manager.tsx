@@ -76,9 +76,23 @@ function EmptyLinks({ onAdd }: { onAdd: (kind: LinkKind) => void }) {
   );
 }
 
-export function LinksManager({ links, preview }: { links: LinkItem[]; preview: PreviewData }) {
+type LinksManagerProps = {
+  links: LinkItem[];
+  preview: PreviewData;
+  /** Open the form for a new link right away. */
+  startAdding: boolean;
+};
+
+export function LinksManager({ links, preview, startAdding }: LinksManagerProps) {
   // The open form: a link to edit, or the type a new one starts with.
-  const [form, setForm] = useState<{ link: LinkItem | null; kind: LinkKind } | null>(null);
+  const [form, setForm] = useState<{ link: LinkItem | null; kind: LinkKind } | null>(
+    startAdding ? { link: null, kind: "LINK" } : null,
+  );
+  // Reloading or coming back shouldn't open it again.
+  useEffect(() => {
+    if (startAdding) window.history.replaceState(null, "", "/dashboard/links");
+  }, [startAdding]);
+
   const [deleting, setDeleting] = useState<LinkItem | null>(null);
   const [isPending, startTransition] = useTransition();
   useWakePending(isPending);

@@ -47,6 +47,8 @@ When a milestone is complete, release it (details in
   phones editing and deleting moved to a menu.
 - Adding and editing links opens as a sheet from the bottom on phones, with its buttons always in
   reach. Deleting a link says which one and how many clicks go with it.
+- The dashboard starts with your page's address and buttons to copy it, share it, or download its QR
+  code, followed by your most clicked links. "Total links" no longer counts headers.
 
 ### Fixed
 

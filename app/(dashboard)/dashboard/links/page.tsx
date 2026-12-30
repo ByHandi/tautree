@@ -6,10 +6,16 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { getPreview } from "@/lib/preview";
 
-export default async function LinksPage() {
+export default async function LinksPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ add?: string }>;
+}) {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
+  // "Add link" on the dashboard opens the form here.
+  const { add } = await searchParams;
   const [rows, preview] = await Promise.all([
     db.link.findMany({
       where: { userId: session.user.id },
@@ -37,5 +43,5 @@ export default async function LinksPage() {
     endsAt: link.endsAt?.toISOString() ?? null,
   }));
 
-  return <LinksManager links={links} preview={preview} />;
+  return <LinksManager links={links} preview={preview} startAdding={add === "link"} />;
 }
