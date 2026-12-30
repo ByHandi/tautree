@@ -10,7 +10,7 @@ function Providers({ children }: PropsWithChildren) {
   return (
     <ThemeProvider>
       {children}
-      <Toaster position="top-center" richColors />
+      <Toaster position="bottom-right" />
     </ThemeProvider>
   );
 }

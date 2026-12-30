@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { deleteLink, reorderLinks, toggleLink } from "./actions";
 import { LinkFormDialog } from "./link-form-dialog";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -116,25 +117,11 @@ function SortableLinkRow({
           {meta.icon && (
             <Icon name={meta.icon} className="size-3.5 shrink-0 text-muted-foreground" />
           )}
-          {link.featured && (
-            <Icon name="star" className="size-3.5 shrink-0 fill-amber-400 text-amber-500" />
-          )}
           <span className="truncate font-medium">{link.title}</span>
-          {meta.badge && (
-            <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              {meta.badge}
-            </span>
-          )}
-          {status === "scheduled" && (
-            <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-600 dark:text-amber-400">
-              Scheduled
-            </span>
-          )}
-          {status === "expired" && (
-            <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              Expired
-            </span>
-          )}
+          {meta.badge && <Badge>{meta.badge}</Badge>}
+          {link.featured && <Badge tone="brand">Featured</Badge>}
+          {status === "scheduled" && <Badge tone="warning">Scheduled</Badge>}
+          {status === "expired" && <Badge>Expired</Badge>}
         </span>
         <span className="truncate text-sm text-muted-foreground">{meta.subtitle}</span>
       </div>

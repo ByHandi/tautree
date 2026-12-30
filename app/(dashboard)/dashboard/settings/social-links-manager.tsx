@@ -9,6 +9,7 @@ import { SocialIcon } from "@/components/social-icon";
 import { Button } from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
 import InputText from "@/components/ui/input-text";
+import { SectionCard } from "@/components/ui/section-card";
 import { Spinner } from "@/components/ui/spinner";
 import { SOCIAL_MAX } from "@/lib/social";
 
@@ -42,14 +43,10 @@ export function SocialLinksManager({ socials }: { socials: SocialItem[] }) {
   const atMax = items.length >= SOCIAL_MAX;
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border p-4">
-      <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium">Social icons</p>
-        <p className="text-xs text-muted-foreground">
-          Small icons shown in your profile header, separate from your link buttons.
-        </p>
-      </div>
-
+    <SectionCard
+      title="Social icons"
+      description="Small icons shown in your profile header, separate from your link buttons."
+    >
       {items.length > 0 && (
         <ul className="flex flex-col gap-2">
           {items.map((s) => (
@@ -94,6 +91,6 @@ export function SocialLinksManager({ socials }: { socials: SocialItem[] }) {
       )}
 
       {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
-    </div>
+    </SectionCard>
   );
 }

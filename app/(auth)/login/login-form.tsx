@@ -1,12 +1,12 @@
 "use client";
 
-import { MailIcon } from "lucide-react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { signInWithEmail, signInWithGoogle } from "./actions";
 
 import { Button } from "@/components/ui/button";
+import Icon from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -82,7 +82,7 @@ export function LoginForm({ error }: { error?: boolean }) {
         />
         {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
         <Button type="submit" className="w-full" disabled={isPending}>
-          {isPending ? <Spinner /> : <MailIcon />}
+          {isPending ? <Spinner /> : <Icon name="mail" />}
           Send sign-in link
         </Button>
       </form>

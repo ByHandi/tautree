@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { deleteLinkAsAdmin } from "../../actions";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,7 +18,6 @@ import {
 import Icon from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import type { LinkKind } from "@/lib/links";
-import { cn } from "@/lib/utils";
 
 type AdminLink = {
   id: string;
@@ -59,15 +59,11 @@ export function AdminUserLinks({ links }: { links: AdminLink[] }) {
       <ul className="flex flex-col gap-2">
         {links.map((link) => (
           <li key={link.id} className="flex items-center gap-3 rounded-lg border bg-card p-3">
-            <span
-              className={cn(
-                "size-1.5 shrink-0 rounded-full",
-                link.isActive ? "bg-emerald-500" : "bg-muted-foreground/40",
-              )}
-              title={link.isActive ? "Active" : "Inactive"}
-            />
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate font-medium">{link.title}</span>
+              <span className="flex items-center gap-2">
+                <span className="truncate font-medium">{link.title}</span>
+                {!link.isActive && <Badge>Inactive</Badge>}
+              </span>
               <span className="truncate text-sm text-muted-foreground">
                 {link.type === "HEADER" ? "Section header" : link.url}
               </span>

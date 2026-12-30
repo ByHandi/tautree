@@ -28,7 +28,7 @@ function InputTextarea(props: InputTextareaProps) {
   const ariaInvalid = rest["aria-invalid"] ?? Boolean(errorMessage);
 
   return (
-    <Field className={cn("gap-1", [className, classNames?.base])}>
+    <Field className={cn("gap-1.5", [className, classNames?.base])}>
       {label && (
         <FieldLabel htmlFor={textareaId} isRequired={required} className={classNames?.label}>
           {label}
@@ -51,7 +51,7 @@ function InputTextarea(props: InputTextareaProps) {
       )}
 
       {errorMessage && (
-        <FieldError id={errorId} className={cn("text-xs", classNames?.error)}>
+        <FieldError id={errorId} className={cn("text-small", classNames?.error)}>
           {errorMessage}
         </FieldError>
       )}

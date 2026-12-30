@@ -1,12 +1,13 @@
 "use client";
 
-import { CheckIcon, PaletteIcon } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { type ThemeFormState, updateTheme } from "./actions";
 
 import { Button } from "@/components/ui/button";
+import Icon from "@/components/ui/icon";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Spinner } from "@/components/ui/spinner";
 import {
   BUTTON_FILLS,
@@ -26,41 +27,6 @@ import {
   customTheme,
 } from "@/lib/themes";
 import { cn } from "@/lib/utils";
-
-function Segmented<T extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <div
-      className="grid gap-1 rounded-lg bg-muted p-1"
-      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
-      role="group"
-    >
-      {options.map((opt) => (
-        <button
-          key={opt.value}
-          type="button"
-          onClick={() => onChange(opt.value)}
-          aria-pressed={value === opt.value}
-          className={cn(
-            "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-            value === opt.value
-              ? "bg-background text-foreground shadow-xs"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {opt.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function ThemeSwatch({ theme }: { theme: { page: string; card: string; cardBorder: string } }) {
   return (
@@ -146,13 +112,13 @@ export function AppearanceForm({
               aria-pressed={isSelected}
               className={cn(
                 "group relative flex flex-col gap-2 rounded-xl border-2 p-2 text-left transition-colors",
-                isSelected ? "border-primary" : "border-transparent hover:border-border",
+                isSelected ? "border-brand" : "border-transparent hover:border-border",
               )}
             >
               <ThemeSwatch theme={theme} />
               <span className="flex items-center justify-between px-1 text-sm font-medium">
                 {theme.label}
-                {isSelected && <CheckIcon className="size-4 text-primary" />}
+                {isSelected && <Icon name="check" className="size-4 text-brand" />}
               </span>
             </button>
           );
@@ -164,16 +130,16 @@ export function AppearanceForm({
           aria-pressed={isCustom}
           className={cn(
             "group relative flex flex-col gap-2 rounded-xl border-2 p-2 text-left transition-colors",
-            isCustom ? "border-primary" : "border-transparent hover:border-border",
+            isCustom ? "border-brand" : "border-transparent hover:border-border",
           )}
         >
           <ThemeSwatch theme={preview} />
           <span className="flex items-center justify-between px-1 text-sm font-medium">
             <span className="flex items-center gap-1.5">
-              <PaletteIcon className="size-3.5" />
+              <Icon name="palette" className="size-3.5" />
               Custom
             </span>
-            {isCustom && <CheckIcon className="size-4 text-primary" />}
+            {isCustom && <Icon name="check" className="size-4 text-brand" />}
           </span>
         </button>
       </div>
@@ -247,17 +213,28 @@ export function AppearanceForm({
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-muted-foreground">Shape</span>
-            <Segmented options={BUTTON_SHAPES} value={shape} onChange={setShape} />
+            <SegmentedControl
+              aria-label="Button shape"
+              options={BUTTON_SHAPES}
+              value={shape}
+              onChange={setShape}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-muted-foreground">Fill</span>
-            <Segmented options={BUTTON_FILLS} value={fill} onChange={setFill} />
+            <SegmentedControl
+              aria-label="Button fill"
+              options={BUTTON_FILLS}
+              value={fill}
+              onChange={setFill}
+            />
           </div>
         </div>
 
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">Font</span>
-          <Segmented
+          <SegmentedControl
+            aria-label="Font"
             options={FONT_OPTIONS.map((f) => ({ value: f.id, label: f.label }))}
             value={fontId}
             onChange={setFontId}

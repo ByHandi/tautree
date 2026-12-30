@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { QrCard } from "@/components/qr-card";
 import { buttonVariants } from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
+import { StatGroup } from "@/components/ui/stat-group";
 import { db } from "@/lib/db";
 import { APP_DOMAIN, APP_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -74,17 +75,7 @@ export default async function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        {stats.map((stat) => (
-          <div key={stat.label} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
-            <span className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Icon name={stat.icon} className="size-4" />
-              {stat.label}
-            </span>
-            <span className="text-3xl font-semibold tracking-tight">{stat.value}</span>
-          </div>
-        ))}
-      </div>
+      <StatGroup stats={stats} />
 
       <div className="flex flex-col gap-3 rounded-lg border border-dashed p-6">
         <div className="flex flex-col gap-1">

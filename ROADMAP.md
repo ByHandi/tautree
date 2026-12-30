@@ -136,7 +136,7 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 
 - [x] Daily bars in Analytics drawn proportional to clicks — [#69](https://github.com/ByHandi/tautree/issues/69)
 - [x] Design tokens and the Onest typeface: `--brand`, `--raised`, `--warning` and friends in light and dark, 4.5:1 text and 3:1 outlines — [#70](https://github.com/ByHandi/tautree/issues/70)
-- [ ] Shared UI components: badge, segmented control, section card, stat group, bar row, responsive dialog — [#71](https://github.com/ByHandi/tautree/issues/71)
+- [x] Shared UI components: badge, segmented control, section card, stat group, bar row, responsive dialog — [#71](https://github.com/ByHandi/tautree/issues/71)
 - [ ] App shell with an account menu and a mobile tab bar, shared by the dashboard and Moderation — [#72](https://github.com/ByHandi/tautree/issues/72)
 - [ ] Live page preview in the dashboard, without counting views or clicks — [#73](https://github.com/ByHandi/tautree/issues/73)
 - [ ] Links screen grouped by header — [#74](https://github.com/ByHandi/tautree/issues/74)

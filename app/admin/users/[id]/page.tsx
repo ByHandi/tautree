@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 
 import { AdminUserLinks } from "./admin-user-links";
 
+import { Badge } from "@/components/ui/badge";
 import Icon from "@/components/ui/icon";
 import { db } from "@/lib/db";
-import { cn } from "@/lib/utils";
 
 export default async function AdminUserDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -44,21 +44,10 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
           <h1 className="text-xl font-semibold tracking-tight">
             {user.username ? `@${user.username}` : "No username"}
           </h1>
-          {user.role === "ADMIN" && (
-            <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary uppercase">
-              Admin
-            </span>
-          )}
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
-              user.suspended
-                ? "bg-destructive/10 text-destructive"
-                : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-            )}
-          >
+          {user.role === "ADMIN" && <Badge>Admin</Badge>}
+          <Badge tone={user.suspended ? "danger" : "brand"}>
             {user.suspended ? "Suspended" : "Active"}
-          </span>
+          </Badge>
           {user.username && !user.suspended && (
             <Link
               href={`/${user.username}`}

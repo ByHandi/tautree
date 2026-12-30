@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Logo } from "@/components/logo";
+import { Badge } from "@/components/ui/badge";
 import Icon from "@/components/ui/icon";
 import { requireAdmin } from "@/lib/admin";
 
@@ -19,9 +20,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
           Admin
         </Link>
 
-        <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950 dark:text-amber-400">
-          Moderation
-        </span>
+        <Badge>Moderation</Badge>
 
         <Link
           href="/dashboard"

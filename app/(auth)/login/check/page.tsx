@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-import { MailCheckIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 import { buttonVariants } from "@/components/ui/button";
+import Icon from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 export default function CheckEmailPage() {
   return (
     <div className="flex w-full flex-col items-center gap-4 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <MailCheckIcon className="size-6" />
+      <span className="flex size-12 items-center justify-center rounded-full bg-accent text-brand">
+        <Icon name="mail-check" className="size-6" />
       </span>
       <div className="flex flex-col gap-1">
         <h1 className="text-xl font-semibold tracking-tight">Check your email</h1>
