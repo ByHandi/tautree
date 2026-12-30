@@ -153,7 +153,7 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 - [x] Public page and share sheet — [#82](https://github.com/ByHandi/tautree/issues/82)
 - [x] Landing page — [#83](https://github.com/ByHandi/tautree/issues/83)
 - [x] Sign-in, onboarding, and not-found pages — [#84](https://github.com/ByHandi/tautree/issues/84)
-- [ ] README screenshots — [#85](https://github.com/ByHandi/tautree/issues/85)
+- [x] README screenshots — [#85](https://github.com/ByHandi/tautree/issues/85)
 
 ---
 

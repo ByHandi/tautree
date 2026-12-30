@@ -31,27 +31,32 @@ Kebanyakan tool link-in-bio itu SaaS tertutup: halaman, analytics, dan audiens l
 
 - **Halaman publik** `/[username]` — mobile-first, hanya link aktif & terurut, OG image + SEO dinamis
 - **Link power-ups** — reorder drag-and-drop, header/divider, scheduling (live/expired), embed YouTube/Spotify, thumbnail kustom, featured/pinned link
-- **Tampilan** — 6 tema preset + custom color, font picker, button shape/fill
+- **Tampilan** — 6 tema preset yang mudah dibaca + custom color, font picker, button shape/fill, semuanya kelihatan di live preview sebelum disimpan
 - **Social** — auto-detect ikon 17 platform, social icon row di header, share + QR code, vCard "Save contact" (opt-in)
-- **Analytics** — total clicks, tren 30 hari, top sources, device breakdown, custom date range, export CSV
+- **Analytics** — total clicks, klik per hari, top sources, device breakdown, custom date range, export CSV
+- **Nyaman di HP** — seluruh dashboard dan moderasi, dengan tab di bawah dan form berupa bottom sheet
 - **Admin** — panel `/admin` (list/cari user, suspend, hapus link/user), seed admin dari `ADMIN_EMAIL`
 
 ## Screenshot
 
 <table>
   <tr>
-    <td width="50%"><img src="./screenshots/tautree_dashboard.png" alt="Dashboard"><br><sub><b>Dashboard</b></sub></td>
-    <td width="50%"><img src="./screenshots/tautree_links.png" alt="Manajemen link"><br><sub><b>Link — drag-and-drop, scheduling, embed</b></sub></td>
+    <td width="50%"><img src="./screenshots/tautree_dashboard.png" alt="Dashboard dengan alamat halaman dan QR code-nya"><br><sub><b>Dashboard — alamat lo, QR code, dan link yang paling banyak diklik</b></sub></td>
+    <td width="50%"><img src="./screenshots/tautree_links.png" alt="Link dikelompokkan per header, di samping live preview"><br><sub><b>Link — dikelompokkan per header, scheduling, embed</b></sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="./screenshots/tautree_appearance.png" alt="Tampilan"><br><sub><b>Tampilan — tema, font, varian tombol</b></sub></td>
-    <td width="50%"><img src="./screenshots/tautree_analytics.png" alt="Analytics"><br><sub><b>Analytics — tren, sumber, device breakdown</b></sub></td>
+    <td width="50%"><img src="./screenshots/tautree_appearance.png" alt="Pilihan tema, tombol, dan font, di samping live preview"><br><sub><b>Tampilan — tema, font, dan tombol dengan live preview</b></sub></td>
+    <td width="50%"><img src="./screenshots/tautree_analytics.png" alt="Klik per hari, sumber teratas, dan device"><br><sub><b>Analytics — klik per hari, sumber teratas, device</b></sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="./screenshots/tautree_settings.png" alt="Pengaturan"><br><sub><b>Pengaturan</b></sub></td>
-    <td width="50%"></td>
+    <td width="50%"><img src="./screenshots/tautree_settings.png" alt="Pengaturan profil dan ikon sosial, di samping live preview"><br><sub><b>Pengaturan — profil, ikon sosial, dan contact card</b></sub></td>
+    <td width="50%"><img src="./screenshots/tautree_public_page.png" alt="Halaman publik dengan tema Sunset"><br><sub><b>Halaman publik — temanya memenuhi seluruh layar</b></sub></td>
   </tr>
 </table>
+
+<p align="center">
+  <img src="./screenshots/tautree_mobile.png" alt="Halaman Link di HP" width="280"><br><sub><b>Dashboard di HP</b></sub>
+</p>
 
 ## Stack
 
@@ -135,7 +140,7 @@ Tautree berjalan di produksi lewat [Coolify](https://coolify.io):
 
 ```
 app/
-  page.tsx                # landing page publik
+  page.tsx · _landing/    # landing page publik dan bagian-bagiannya
   [username]/             # halaman publik per user
   (auth)/login            # sign in
   onboarding/             # pilih username

@@ -34,6 +34,7 @@ When a milestone is complete, release it (details in
   username fields have labels, their errors are read out by screen readers, and a rejected email
   address stays in its field. Onboarding now says that the username can't be changed later; it used
   to say the opposite.
+- New screenshots in the README, including a public page and the dashboard on a phone.
 
 ### Security
 

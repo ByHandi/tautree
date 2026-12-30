@@ -31,27 +31,32 @@ Most link-in-bio tools are closed SaaS: your page, your analytics, and your audi
 
 - **Public page** `/[username]` — mobile-first, active + ordered links only, dynamic OG image + SEO
 - **Link power-ups** — drag-and-drop reorder, header/divider grouping, scheduling (live/expired), YouTube/Spotify embeds, custom thumbnails, featured/pinned link
-- **Appearance** — 6 preset themes + custom color, font picker, button shape/fill variants
+- **Appearance** — 6 preset themes with readable colors + custom color, font picker, button shape/fill variants, all shown in a live preview before saving
 - **Social** — auto-detected icons for 17 platforms, social icon row in the header, share + QR code, opt-in "Save contact" vCard
-- **Analytics** — total clicks, 30-day trend, top sources, device breakdown, custom date range, CSV export
+- **Analytics** — total clicks, clicks per day, top sources, device breakdown, custom date range, CSV export
+- **Works on phones** — the whole dashboard and moderation, with tabs at the bottom and forms as bottom sheets
 - **Admin** — `/admin` panel (list/search users, suspend, delete link/user), admin seeded from `ADMIN_EMAIL`
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><img src="./screenshots/tautree_dashboard.png" alt="Dashboard"><br><sub><b>Dashboard</b></sub></td>
-    <td width="50%"><img src="./screenshots/tautree_links.png" alt="Links manager"><br><sub><b>Links — drag-and-drop, scheduling, embeds</b></sub></td>
+    <td width="50%"><img src="./screenshots/tautree_dashboard.png" alt="Dashboard with the page address and its QR code"><br><sub><b>Dashboard — your address, QR code, and most clicked links</b></sub></td>
+    <td width="50%"><img src="./screenshots/tautree_links.png" alt="Links grouped under headers, next to a live preview"><br><sub><b>Links — grouped by header, scheduling, embeds</b></sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="./screenshots/tautree_appearance.png" alt="Appearance"><br><sub><b>Appearance — themes, fonts, button variants</b></sub></td>
-    <td width="50%"><img src="./screenshots/tautree_analytics.png" alt="Analytics"><br><sub><b>Analytics — trend, sources, device breakdown</b></sub></td>
+    <td width="50%"><img src="./screenshots/tautree_appearance.png" alt="Theme, button, and font choices, next to a live preview"><br><sub><b>Appearance — themes, fonts, and buttons with a live preview</b></sub></td>
+    <td width="50%"><img src="./screenshots/tautree_analytics.png" alt="Clicks per day, top sources, and devices"><br><sub><b>Analytics — clicks per day, top sources, devices</b></sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="./screenshots/tautree_settings.png" alt="Settings"><br><sub><b>Settings</b></sub></td>
-    <td width="50%"></td>
+    <td width="50%"><img src="./screenshots/tautree_settings.png" alt="Profile and social icon settings, next to a live preview"><br><sub><b>Settings — profile, social icons, and contact card</b></sub></td>
+    <td width="50%"><img src="./screenshots/tautree_public_page.png" alt="A public page in the Sunset theme"><br><sub><b>Public page — the theme fills the whole window</b></sub></td>
   </tr>
 </table>
+
+<p align="center">
+  <img src="./screenshots/tautree_mobile.png" alt="The Links page on a phone" width="280"><br><sub><b>The dashboard on a phone</b></sub>
+</p>
 
 ## Stack
 
@@ -135,7 +140,7 @@ Tautree is deployed in production on [Coolify](https://coolify.io):
 
 ```
 app/
-  page.tsx                # public landing page
+  page.tsx · _landing/    # public landing page and its sections
   [username]/             # public per-user page
   (auth)/login            # sign in
   onboarding/             # pick a username
