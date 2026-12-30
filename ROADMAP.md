@@ -26,7 +26,6 @@ Linktree-style app: every user gets one public page (`your-domain.com/username`)
 User        → id, email, username, name, bio, avatarUrl, theme, customTheme(Json),
               buttonShape, buttonFill, font, role(USER|ADMIN), suspended,
               contactEnabled, contactPhone?, contactEmail?, contactOrg?, contactTitle?
-CustomDomain → id, userId(unique), domain, token, verifiedDomain?(unique), verifiedAt?
 Link        → id, userId, type(LINK|HEADER|EMBED), title, url?, thumbnail?, featured,
               order, isActive, clicks, startsAt?, endsAt?
 SocialLink  → id, userId, url, order                     # social icon row in the header
@@ -79,11 +78,11 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 
 ## Phase 10 — Custom Domain 🌐 (most complex)
 
-> Users bring their own domain (`links.budi.com`).
+> Users bring their own domain (`links.budi.com`). Paused for now; only the `custom_domains` table exists.
 
-- [x] Add a domain per user + verify ownership via DNS TXT — `CustomDomain` model (only a verified domain is unique), `lib/custom-domain.ts`, "Custom domain" section on the Profile page, behind `CUSTOM_DOMAINS_ENABLED` — [#63](https://github.com/ByHandi/tautree/issues/63)
-- [x] Multi-tenant routing — middleware rewrites a custom host to `app/custom-domain/[host]`; only the public page and its endpoints are reachable there — [#64](https://github.com/ByHandi/tautree/issues/64)
-- [x] Automatic TLS with Caddy on-demand certs (`GET /api/domains/check`); on Coolify/Traefik each domain is added by hand — [#65](https://github.com/ByHandi/tautree/issues/65)
+- [ ] Add a domain per user + verify ownership via DNS TXT — [#63](https://github.com/ByHandi/tautree/issues/63)
+- [ ] Multi-tenant routing (middleware: map host → username) — [#64](https://github.com/ByHandi/tautree/issues/64)
+- [ ] Automatic TLS (Coolify/Caddy on-demand cert) — [#65](https://github.com/ByHandi/tautree/issues/65)
 
 ## Phase 11 — Public Page Enhancements 🎨
 

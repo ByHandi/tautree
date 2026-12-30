@@ -26,7 +26,6 @@ Alternatif Linktree yang self-hostable: tiap user punya satu halaman publik (`yo
 User        → id, email, username, name, bio, avatarUrl, theme, customTheme(Json),
               buttonShape, buttonFill, font, role(USER|ADMIN), suspended,
               contactEnabled, contactPhone?, contactEmail?, contactOrg?, contactTitle?
-CustomDomain → id, userId(unique), domain, token, verifiedDomain?(unique), verifiedAt?
 Link        → id, userId, type(LINK|HEADER|EMBED), title, url?, thumbnail?, featured,
               order, isActive, clicks, startsAt?, endsAt?
 SocialLink  → id, userId, url, order                     # social icon row di header
@@ -79,11 +78,11 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 
 ## Fase 10 — Custom Domain 🌐 (paling kompleks)
 
-> User pakai domain sendiri (`links.budi.com`).
+> User pakai domain sendiri (`links.budi.com`). Ditunda dulu; baru ada tabel `custom_domains`.
 
-- [x] Tambah domain per user + verifikasi kepemilikan via DNS TXT — model `CustomDomain` (hanya domain terverifikasi yang unik), `lib/custom-domain.ts`, section "Custom domain" di halaman Profile, di balik `CUSTOM_DOMAINS_ENABLED` — [#63](https://github.com/ByHandi/tautree/issues/63)
-- [x] Routing multi-tenant — middleware me-rewrite custom host ke `app/custom-domain/[host]`; cuma halaman publik dan endpoint-nya yang bisa diakses di sana — [#64](https://github.com/ByHandi/tautree/issues/64)
-- [x] TLS otomatis dengan Caddy on-demand cert (`GET /api/domains/check`); di Coolify/Traefik tiap domain ditambahkan manual — [#65](https://github.com/ByHandi/tautree/issues/65)
+- [ ] Tambah domain per user + verifikasi kepemilikan via DNS TXT — [#63](https://github.com/ByHandi/tautree/issues/63)
+- [ ] Routing multi-tenant (middleware: map host → username) — [#64](https://github.com/ByHandi/tautree/issues/64)
+- [ ] TLS otomatis (Coolify/Caddy on-demand cert) — [#65](https://github.com/ByHandi/tautree/issues/65)
 
 ## Fase 11 — Public Page Enhancements 🎨
 

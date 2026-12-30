@@ -33,7 +33,6 @@ Most link-in-bio tools are closed SaaS: your page, your analytics, and your audi
 - **Link power-ups** — drag-and-drop reorder, header/divider grouping, scheduling (live/expired), YouTube/Spotify embeds, custom thumbnails, featured/pinned link
 - **Appearance** — 6 preset themes + custom color, font picker, button shape/fill variants
 - **Social** — auto-detected icons for 17 platforms, social icon row in the header, share + QR code, opt-in "Save contact" vCard
-- **Custom domains** — users can show their page on a domain they own, verified over DNS (opt-in per instance)
 - **Analytics** — total clicks, 30-day trend, top sources, device breakdown, custom date range, CSV export
 - **Admin** — `/admin` panel (list/search users, suspend, delete link/user), admin seeded from `ADMIN_EMAIL`
 
@@ -123,36 +122,6 @@ Tautree is deployed in production on [Coolify](https://coolify.io):
 2. Add the environment variables from `.env.example` (at minimum `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_APP_URL`, `AUTH_TRUST_HOST=true`, and one login provider).
 3. Deploy. Coolify handles TLS; migrations run on container start.
 
-### Custom domains
-
-Users can show their page on a domain they own (one per user, verified with a DNS TXT record). It's off by default:
-
-1. Set `CUSTOM_DOMAINS_ENABLED=true`, and check that `NEXT_PUBLIC_APP_URL` is the address you open the app on. Any other domain is treated as a custom one and only serves public pages.
-2. Let your reverse proxy route and issue certificates for those domains:
-   - **Coolify (Traefik, the default proxy):** after a user verifies a domain, add `https://their-domain.com` to the app's **Domains** and redeploy. Each domain is added by hand.
-   - **Caddy:** certificates can be issued automatically. `/api/domains/check` only approves verified domains:
-
-```caddyfile
-{
-  on_demand_tls {
-    ask http://localhost:3000/api/domains/check
-  }
-}
-
-your-domain.com {
-  reverse_proxy localhost:3000
-}
-
-https:// {
-  tls {
-    on_demand
-  }
-  reverse_proxy localhost:3000
-}
-```
-
-The proxy must pass the original `Host` header (Traefik and Caddy do by default).
-
 ### Production checklist
 
 - [ ] `AUTH_SECRET` set to a strong random value (`npx auth secret`)
@@ -172,12 +141,12 @@ app/
   onboarding/             # pick a username
   (dashboard)/dashboard/  # dashboard (links, analytics, profile, appearance)
   admin/                  # admin panel
-  api/                    # auth, r/[id] redirect+click, v/[id] view, qr/[username], vcard/[username], domains/check, username
+  api/                    # auth, r/[id] redirect+click, v/[id] view, qr/[username], vcard/[username], username
 components/
   ui/                     # shadcn components + Icon (DynamicIcon) + form wrappers (Input*)
   app-sidebar.tsx · logo.tsx · social-icon.tsx · qr-card.tsx · share-button.tsx
 lib/                      # domain logic + unit tests (links, profile, analytics, social,
-                          # embed, fonts, button-style, themes, rate-limit, username, vcard, custom-domain, admin)
+                          # embed, fonts, button-style, themes, rate-limit, username, vcard, admin)
 prisma/                   # schema.prisma + migrations + seed.ts
 brand/                    # brand mark assets (SVG)
 ```

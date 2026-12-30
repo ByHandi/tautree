@@ -150,7 +150,8 @@ model SocialLink {
 // A user's own domain for their public page (one per user). `domain` is only a
 // claim: anyone can enter any domain, so it isn't unique. `verifiedDomain` is set
 // to the same value once the DNS TXT record proves ownership, and it's the only
-// column used to serve traffic. See `lib/custom-domain.ts`.
+// column used to serve traffic. Unused for now: the feature is paused (see the
+// v0.5.0 milestone), but the table stays because its migration is already applied.
 model CustomDomain {
   id             String    @id @default(uuid(7))
   userId         String    @unique @map("user_id")

@@ -2,17 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ContactCardForm } from "./contact-card-form";
-import { CustomDomainManager } from "./custom-domain-manager";
 import { SettingsForm } from "./settings-form";
 import { SocialLinksManager } from "./social-links-manager";
 
 import { auth } from "@/auth";
-import {
-  customDomainsEnabled,
-  hostnameOf,
-  verificationRecordName,
-  verificationRecordValue,
-} from "@/lib/custom-domain";
 import { db } from "@/lib/db";
 import { APP_DOMAIN } from "@/lib/site";
 
@@ -32,7 +25,6 @@ export default async function SettingsPage() {
       contactEmail: true,
       contactOrg: true,
       contactTitle: true,
-      customDomain: { select: { domain: true, token: true, verifiedDomain: true } },
       socials: { orderBy: { order: "asc" }, select: { id: true, url: true } },
     },
   });
@@ -76,20 +68,6 @@ export default async function SettingsPage() {
         contactOrg={user.contactOrg}
         contactTitle={user.contactTitle}
       />
-
-      {customDomainsEnabled() && (
-        <CustomDomainManager
-          appHost={hostnameOf(APP_DOMAIN)}
-          connection={
-            user.customDomain && {
-              domain: user.customDomain.domain,
-              verified: user.customDomain.verifiedDomain !== null,
-              recordName: verificationRecordName(user.customDomain.domain),
-              recordValue: verificationRecordValue(user.customDomain.token),
-            }
-          }
-        />
-      )}
     </div>
   );
 }
