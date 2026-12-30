@@ -74,6 +74,17 @@ const PLATFORM_NAME: Record<string, string> = {
   substack: "Substack",
 };
 
+/** What to call a social link where only its icon shows: the platform's name, or else its host. */
+export function socialLabel(url: string): string {
+  let host: string;
+  try {
+    host = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return "Link";
+  }
+  return platformName(host) ?? host;
+}
+
 /** The readable name of the platform a host belongs to, or null when it isn't a known one. */
 export function platformName(host: string): string | null {
   const platform = detectPlatform(`https://${host}`);
