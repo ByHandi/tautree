@@ -87,7 +87,6 @@ function toIso(local: string): string {
 /** Initial field values: the link being edited, or blanks for a new link. */
 function formDefaults(link: EditableLink | null) {
   return {
-    kind: link?.type ?? "LINK",
     title: link?.title ?? "",
     url: link?.url ?? "",
     thumbnail: link?.thumbnail ?? null,
@@ -275,9 +274,12 @@ function ScheduleFields({
  */
 export function LinkFormDialog({
   link,
+  initialKind,
   onClose,
 }: {
   link: EditableLink | null;
+  /** The type that's selected at first. */
+  initialKind: LinkKind;
   onClose: () => void;
 }) {
   const isEdit = link !== null;
@@ -288,7 +290,7 @@ export function LinkFormDialog({
   );
   useWakePending(isPending);
 
-  const [kind, setKind] = useState<LinkKind>(defaults.kind);
+  const [kind, setKind] = useState<LinkKind>(initialKind);
   const isHeader = kind === "HEADER";
   const isLink = kind === "LINK";
   const copy = KIND_COPY[kind];

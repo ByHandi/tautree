@@ -4,6 +4,8 @@ import {
   THUMBNAIL_MAX_CHARS,
   TITLE_MAX,
   describeLinkDeletion,
+  displayUrl,
+  groupLinks,
   isLinkLive,
   normalizeUrl,
   parseLinkKind,
@@ -239,5 +241,45 @@ describe("describeLinkDeletion", () => {
     expect(describeLinkDeletion({ type: "HEADER", title: "Shop", clicks: 0 }).confirmLabel).toBe(
       "Delete header",
     );
+  });
+});
+
+describe("groupLinks", () => {
+  const item = (id: string, type: "LINK" | "HEADER" | "EMBED" = "LINK") => ({ id, type });
+  const ids = (items: { id: string; type: "LINK" | "HEADER" | "EMBED" }[]) =>
+    groupLinks(items).map((g) => [g.header?.id ?? null, ...g.links.map((l) => l.id)]);
+
+  it("returns nothing for an empty list", () => {
+    expect(groupLinks([])).toEqual([]);
+  });
+
+  it("keeps links without any header in one group", () => {
+    expect(ids([item("a"), item("b", "EMBED")])).toEqual([[null, "a", "b"]]);
+  });
+
+  it("separates links before the first header", () => {
+    expect(ids([item("a"), item("h", "HEADER"), item("b"), item("c")])).toEqual([
+      [null, "a"],
+      ["h", "b", "c"],
+    ]);
+  });
+
+  it("keeps an empty header", () => {
+    expect(ids([item("a"), item("h", "HEADER")])).toEqual([[null, "a"], ["h"]]);
+  });
+
+  it("handles two headers in a row", () => {
+    expect(ids([item("h", "HEADER"), item("i", "HEADER"), item("a")])).toEqual([["h"], ["i", "a"]]);
+  });
+});
+
+describe("displayUrl", () => {
+  it("drops the scheme, www, and a lone slash", () => {
+    expect(displayUrl("https://www.instagram.com/nadia")).toBe("instagram.com/nadia");
+    expect(displayUrl("http://example.com/")).toBe("example.com");
+  });
+
+  it("keeps the rest as it is", () => {
+    expect(displayUrl("https://example.com/a/?b=/")).toBe("example.com/a/?b=/");
   });
 });

@@ -42,6 +42,9 @@ When a milestone is complete, release it (details in
 - Moderation works on phones: users are listed without scrolling sideways, with their actions in a
   menu. A user's page can suspend and delete the account, and every confirmation names what will be
   deleted.
+- The Links page shows which links belong to which header, with an icon for every link and a clear
+  label for its status. Scheduled links say when they go live, "Add header" is one click, and on
+  phones editing and deleting moved to a menu.
 
 ### Fixed
 

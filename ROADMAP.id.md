@@ -139,7 +139,7 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 - [x] Komponen UI bersama: badge, segmented control, section card, stat group, bar row, dialog responsif — [#71](https://github.com/ByHandi/tautree/issues/71)
 - [x] App shell dengan menu akun dan tab bar mobile, dipakai bareng dashboard dan Moderation — [#72](https://github.com/ByHandi/tautree/issues/72)
 - [x] Live preview halaman di dashboard, tanpa menghitung view atau klik — [#73](https://github.com/ByHandi/tautree/issues/73)
-- [ ] Halaman Links yang dikelompokkan per header — [#74](https://github.com/ByHandi/tautree/issues/74)
+- [x] Halaman Links yang dikelompokkan per header — [#74](https://github.com/ByHandi/tautree/issues/74)
 - [ ] Form link jadi bottom sheet di mobile, dan dialog hapus yang bilang apa yang hilang — [#75](https://github.com/ByHandi/tautree/issues/75)
 - [ ] Dashboard: kartu share dan link yang paling banyak diklik — [#76](https://github.com/ByHandi/tautree/issues/76)
 - [x] Analytics: chart dengan skala dan tooltip, nama sumber yang mudah dibaca — [#77](https://github.com/ByHandi/tautree/issues/77)

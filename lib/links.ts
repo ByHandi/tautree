@@ -61,6 +61,27 @@ export function splitFeatured<T extends { type: LinkKind; featured: boolean }>(l
   return { heroes: links.filter(isHero), rest: links.filter((link) => !isHero(link)) };
 }
 
+export type LinkGroup<T> = { header: T | null; links: T[] };
+
+/**
+ * Split an ordered list at its headers: each header with the links under it. Links before the first
+ * header form a group without one.
+ */
+export function groupLinks<T extends { type: LinkKind }>(links: T[]): LinkGroup<T>[] {
+  const groups: LinkGroup<T>[] = [];
+  for (const link of links) {
+    if (link.type === "HEADER") groups.push({ header: link, links: [] });
+    else if (groups.length > 0) groups[groups.length - 1].links.push(link);
+    else groups.push({ header: null, links: [link] });
+  }
+  return groups;
+}
+
+/** A URL as people would say it: without the scheme, `www.`, and a lone trailing slash. */
+export function displayUrl(url: string): string {
+  return url.replace(/^https?:\/\/(www\.)?/i, "").replace(/^([^/?#]+)\/$/, "$1");
+}
+
 /**
  * What the dialog says before a link is deleted: which one, and how many clicks go with it. Headers
  * and embeds can't be clicked, so there's nothing to say about theirs.
