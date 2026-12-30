@@ -68,6 +68,8 @@ When a milestone is complete, release it (details in
 
 - The admin pages now check for the admin role themselves instead of relying on the layout around
   them. Upgrading is recommended if other people have an account on your instance.
+- Upgraded Next.js to 15.5.31, which fixes several high-severity advisories. For self-hosted
+  instances these are mostly denial of service through image optimization and streaming responses.
 
 ## [0.4.0] - 2026-12-26
 
