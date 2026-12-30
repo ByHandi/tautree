@@ -17,6 +17,13 @@ When a milestone is complete, release it (details in
 
 ## [Unreleased]
 
+### Changed
+
+- New colors for the preset page themes, so text and buttons are readable in all of them. **Pages
+  that use a preset change color after you upgrade**, Sunset, Ocean, and Forest the most: Sunset and
+  Ocean now have dark text, and all three have light, solid buttons. Saved custom colors stay the
+  same.
+
 ## [0.6.0] - 2026-12-30
 
 A redesigned dashboard that works well on phones, with a live preview of your page, and visitors can

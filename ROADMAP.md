@@ -149,7 +149,7 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 
 **[v0.7.0](https://github.com/ByHandi/tautree/milestone/8) — Public page, landing page, and sign-in**
 
-- [ ] Readable colors for the preset page themes — [#81](https://github.com/ByHandi/tautree/issues/81)
+- [x] Readable colors for the preset page themes — [#81](https://github.com/ByHandi/tautree/issues/81)
 - [ ] Public page and share sheet — [#82](https://github.com/ByHandi/tautree/issues/82)
 - [ ] Landing page — [#83](https://github.com/ByHandi/tautree/issues/83)
 - [ ] Sign-in, onboarding, and not-found pages — [#84](https://github.com/ByHandi/tautree/issues/84)
