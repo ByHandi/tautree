@@ -17,11 +17,27 @@ When a milestone is complete, release it (details in
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+A redesigned dashboard that works well on phones, with a live preview of your page, and visitors can
+now save a creator as a phone contact. This release also fixes a security issue in the admin pages,
+so upgrading is recommended if other people have an account on your instance.
+
+Upgrading: back up the database, then rebuild the image and redeploy. There are two database
+migrations. One adds the contact card columns, the other an empty `custom_domains` table for a
+feature that isn't available yet. They run automatically on startup and aren't reverted if you roll
+back. There are no new environment variables or Docker Compose changes. Versions 0.4.0 and 0.5.0
+were never released.
+
 ### Added
 
 - Live preview of your public page next to Dashboard, Links, Appearance, and Settings on wide
   screens. On Appearance it follows your choices before you save them, and a Preview button opens it
   full screen on phones. Looking at the preview never counts as a view or a click.
+- "Save contact" button on the public page that downloads a vCard (`.vcf`) with the owner's name,
+  bio, profile link, and optional phone, public email, organization, and job title. It's opt-in
+  from the new Contact card section on the Settings page. The contact details are only served by
+  the download (`/api/vcard/<username>`), never included in the page itself.
 
 ### Changed
 
@@ -70,23 +86,6 @@ When a milestone is complete, release it (details in
   them. Upgrading is recommended if other people have an account on your instance.
 - Upgraded Next.js to 15.5.31, which fixes several high-severity advisories. For self-hosted
   instances these are mostly denial of service through image optimization and streaming responses.
-
-## [0.4.0] - 2026-12-26
-
-Visitors can now save a creator as a phone contact. Upgrading: back up the database, then rebuild
-the image and redeploy. There is one database migration, which adds the contact card columns; it
-runs automatically on startup and isn't reverted if you roll back. There are no new environment
-variables or Docker Compose changes.
-
-### Added
-
-- "Save contact" button on the public page that downloads a vCard (`.vcf`) with the owner's name,
-  bio, profile link, and optional phone, public email, organization, and job title. It's opt-in
-  from the new Contact card section on the Settings page. The contact details are only served by
-  the download (`/api/vcard/<username>`), never included in the page itself.
-
-### Security
-
 - Upgraded the transitive dependency `cross-spawn` to 7.1.2, fixing a critical command injection
   advisory that only affects Windows.
 
@@ -191,8 +190,8 @@ public page (`your-domain.com/username`) managed from a personal dashboard.
 - URL validation for links and hex-only validation for custom theme colors; thumbnails reject SVG
   and non-image data.
 
-[Unreleased]: https://github.com/ByHandi/tautree/compare/v0.4.0...dev
-[0.4.0]: https://github.com/ByHandi/tautree/compare/v0.3.1...v0.4.0
+[Unreleased]: https://github.com/ByHandi/tautree/compare/v0.6.0...dev
+[0.6.0]: https://github.com/ByHandi/tautree/compare/v0.3.1...v0.6.0
 [0.3.1]: https://github.com/ByHandi/tautree/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ByHandi/tautree/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ByHandi/tautree/compare/v0.1.1...v0.2.0
