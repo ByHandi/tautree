@@ -13,7 +13,9 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
         <h1 className="text-title font-semibold tracking-tight wrap-anywhere">{title}</h1>
         {description && <p className="text-body text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 gap-2 max-md:*:flex-auto">{actions}</div>}
+      {actions && (
+        <div className="flex shrink-0 gap-2 max-md:flex-wrap max-md:*:flex-auto">{actions}</div>
+      )}
     </div>
   );
 }

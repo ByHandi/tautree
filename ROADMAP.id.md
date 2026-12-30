@@ -142,7 +142,7 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 - [ ] Halaman Links yang dikelompokkan per header — [#74](https://github.com/ByHandi/tautree/issues/74)
 - [ ] Form link jadi bottom sheet di mobile, dan dialog hapus yang bilang apa yang hilang — [#75](https://github.com/ByHandi/tautree/issues/75)
 - [ ] Dashboard: kartu share dan link yang paling banyak diklik — [#76](https://github.com/ByHandi/tautree/issues/76)
-- [ ] Analytics: chart dengan skala dan tooltip, nama sumber yang mudah dibaca — [#77](https://github.com/ByHandi/tautree/issues/77)
+- [x] Analytics: chart dengan skala dan tooltip, nama sumber yang mudah dibaca — [#77](https://github.com/ByHandi/tautree/issues/77)
 - [ ] Appearance: semua pilihan langsung kelihatan di live preview sebelum disimpan — [#78](https://github.com/ByHandi/tautree/issues/78)
 - [ ] Settings: section yang terpisah jelas — [#79](https://github.com/ByHandi/tautree/issues/79)
 - [ ] Moderation yang nyaman dipakai di HP — [#80](https://github.com/ByHandi/tautree/issues/80)
