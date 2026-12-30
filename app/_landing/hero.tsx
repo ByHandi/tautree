@@ -93,8 +93,9 @@ function OneAddress() {
 export function Hero() {
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-5 pt-12 pb-12 md:gap-14 md:px-8 md:pt-20 md:pb-20">
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
-        <h1 className="text-[2.75rem]/12 font-semibold tracking-tight text-balance md:text-display">
+      <div className="mx-auto flex max-w-4xl flex-col items-center gap-5 text-center">
+        {/* Sized to break the same way in the fallback font, so nothing moves once Onest loads. */}
+        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-display">
           All your links, on one page
         </h1>
         <p className="max-w-xl text-lg text-pretty text-muted-foreground">
