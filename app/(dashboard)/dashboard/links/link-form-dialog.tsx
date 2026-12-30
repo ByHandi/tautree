@@ -1,21 +1,23 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { type LinkFormState, createLink, updateLink } from "./actions";
 
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import Icon from "@/components/ui/icon";
+import InputCheckbox from "@/components/ui/input-checkbox";
 import InputText from "@/components/ui/input-text";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogBody,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from "@/components/ui/responsive-dialog";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Spinner } from "@/components/ui/spinner";
 import { useWakePending } from "@/hooks/use-wake-pending";
@@ -97,22 +99,25 @@ function formDefaults(link: EditableLink | null) {
 /** Per-kind dialog copy. */
 const KIND_COPY: Record<
   LinkKind,
-  { noun: string; description: string; titleLabel: string; titlePlaceholder: string }
+  { noun: string; label: string; description: string; titleLabel: string; titlePlaceholder: string }
 > = {
   LINK: {
     noun: "link",
+    label: "Link",
     description: "Add a new link to your public page.",
     titleLabel: "Title",
     titlePlaceholder: "Instagram",
   },
   HEADER: {
     noun: "header",
+    label: "Header",
     description: "A section label to group the links on your public page.",
     titleLabel: "Heading",
     titlePlaceholder: "My socials",
   },
   EMBED: {
     noun: "embed",
+    label: "Embed",
     description: "Embed a YouTube video or Spotify track/playlist inline.",
     titleLabel: "Title",
     titlePlaceholder: "My latest video",
@@ -120,13 +125,21 @@ const KIND_COPY: Record<
 };
 
 const KIND_OPTIONS = [
-  { value: "LINK", label: "Link", icon: "link" },
-  { value: "HEADER", label: "Header", icon: "heading" },
-  { value: "EMBED", label: "Embed", icon: "play" },
+  { value: "LINK", label: KIND_COPY.LINK.label, icon: "link" },
+  { value: "HEADER", label: KIND_COPY.HEADER.label, icon: "heading" },
+  { value: "EMBED", label: KIND_COPY.EMBED.label, icon: "play" },
 ] as const;
 
 /** Destination URL; embeds get provider-specific hints. */
-function UrlField({ isEmbed, defaultValue }: { isEmbed: boolean; defaultValue: string }) {
+function UrlField({
+  isEmbed,
+  value,
+  onChange,
+}: {
+  isEmbed: boolean;
+  value: string;
+  onChange: (value: string) => void;
+}) {
   return (
     <InputText
       name="url"
@@ -135,7 +148,8 @@ function UrlField({ isEmbed, defaultValue }: { isEmbed: boolean; defaultValue: s
       description={
         isEmbed ? "Paste a YouTube video or Spotify track/album/playlist link." : undefined
       }
-      defaultValue={defaultValue}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
       required
       inputMode="url"
       autoComplete="off"
@@ -168,7 +182,7 @@ function ThumbnailPicker({
         Icon <span className="font-normal text-muted-foreground">(optional)</span>
       </span>
       <div className="flex items-center gap-3">
-        <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
+        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
           {thumbnail ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={thumbnail} alt="" className="size-full object-cover" />
@@ -179,7 +193,6 @@ function ThumbnailPicker({
         <Button
           type="button"
           variant="outline"
-          size="sm"
           disabled={busy}
           onClick={() => inputRef.current?.click()}
         >
@@ -187,7 +200,7 @@ function ThumbnailPicker({
           {thumbnail ? "Replace" : "Upload"}
         </Button>
         {thumbnail && (
-          <Button type="button" variant="ghost" size="sm" onClick={onRemove} disabled={busy}>
+          <Button type="button" variant="ghost" onClick={onRemove} disabled={busy}>
             Remove
           </Button>
         )}
@@ -199,30 +212,9 @@ function ThumbnailPicker({
           onChange={onPickFile}
         />
       </div>
-      <p className="text-xs text-muted-foreground">
-        Overrides the auto social icon. Resized to {THUMBNAIL_MAX_DIM}px.
-      </p>
+      <p className="text-small text-muted-foreground">Replaces the automatic one.</p>
       <input type="hidden" name="thumbnail" value={thumbnail ?? ""} />
     </div>
-  );
-}
-
-function FeaturedCheckbox({ defaultChecked }: { defaultChecked: boolean }) {
-  return (
-    <label className="flex items-start gap-2.5 text-sm">
-      <input
-        type="checkbox"
-        name="featured"
-        defaultChecked={defaultChecked}
-        className="mt-0.5 size-4 rounded border-input accent-primary"
-      />
-      <span className="flex flex-col">
-        <span className="font-medium">Feature on profile</span>
-        <span className="text-xs text-muted-foreground">
-          Pinned to the top as a larger highlight card.
-        </span>
-      </span>
-    </label>
   );
 }
 
@@ -243,8 +235,8 @@ function ScheduleFields({
 }) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <div className="grid grid-cols-2 gap-3">
+      <div className="flex flex-col gap-1.5">
+        <div className="grid gap-3 sm:grid-cols-2">
           <InputText
             type="datetime-local"
             label="Starts"
@@ -258,8 +250,8 @@ function ScheduleFields({
             onChange={(e) => onEndsChange(e.target.value)}
           />
         </div>
-        <p className="text-xs text-muted-foreground">
-          Optional. Leave blank to show it immediately and indefinitely.
+        <p className="text-small text-muted-foreground">
+          Leave blank to show it right away, with no end date.
         </p>
       </div>
       <input type="hidden" name="startsAt" value={toIso(startsLocal)} />
@@ -291,6 +283,9 @@ export function LinkFormDialog({
   useWakePending(isPending);
 
   const [kind, setKind] = useState<LinkKind>(initialKind);
+  // Kept here, so switching the type and back doesn't lose them.
+  const [url, setUrl] = useState(defaults.url);
+  const [featured, setFeatured] = useState(defaults.featured);
   const isHeader = kind === "HEADER";
   const isLink = kind === "LINK";
   const copy = KIND_COPY[kind];
@@ -329,76 +324,98 @@ export function LinkFormDialog({
 
   useEffect(() => {
     if (state?.ok) {
-      toast.success(isEdit ? "Link updated." : "Link added.");
+      toast.success(isEdit ? "Changes saved." : `${KIND_COPY[kind].label} added.`);
       onClose();
     }
-  }, [state, isEdit, onClose]);
+  }, [state, isEdit, kind, onClose]);
+
+  /** Submitting by hand, because React clears a form after its action, even when that failed. */
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    startTransition(() => formAction(formData));
+  }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
+    <ResponsiveDialog open onOpenChange={(open) => !open && onClose()}>
+      <ResponsiveDialogContent>
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>
             {isEdit ? "Edit" : "Add"} {copy.noun}
-          </DialogTitle>
-          <DialogDescription>{copy.description}</DialogDescription>
-        </DialogHeader>
+          </ResponsiveDialogTitle>
+          <ResponsiveDialogDescription>{copy.description}</ResponsiveDialogDescription>
+        </ResponsiveDialogHeader>
 
-        <form action={formAction} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-col gap-5">
           {isEdit && <input type="hidden" name="id" value={link.id} />}
           <input type="hidden" name="type" value={kind} />
 
-          <SegmentedControl
-            aria-label="Type"
-            options={KIND_OPTIONS}
-            value={kind}
-            onChange={setKind}
-          />
-
-          <InputText
-            name="title"
-            label={copy.titleLabel}
-            placeholder={copy.titlePlaceholder}
-            defaultValue={defaults.title}
-            required
-            maxLength={TITLE_MAX}
-            autoComplete="off"
-          />
-
-          {!isHeader && <UrlField isEmbed={kind === "EMBED"} defaultValue={defaults.url} />}
-
-          {isLink && (
-            <ThumbnailPicker
-              thumbnail={thumbnail}
-              busy={thumbBusy}
-              inputRef={fileInputRef}
-              onPickFile={onPickFile}
-              onRemove={() => setThumbnail(null)}
+          <ResponsiveDialogBody>
+            <SegmentedControl
+              aria-label="Type"
+              options={KIND_OPTIONS}
+              value={kind}
+              onChange={setKind}
             />
+
+            <InputText
+              name="title"
+              label={copy.titleLabel}
+              placeholder={copy.titlePlaceholder}
+              defaultValue={defaults.title}
+              required
+              maxLength={TITLE_MAX}
+              autoComplete="off"
+            />
+
+            {!isHeader && <UrlField isEmbed={kind === "EMBED"} value={url} onChange={setUrl} />}
+
+            {isLink && (
+              <ThumbnailPicker
+                thumbnail={thumbnail}
+                busy={thumbBusy}
+                inputRef={fileInputRef}
+                onPickFile={onPickFile}
+                onRemove={() => setThumbnail(null)}
+              />
+            )}
+
+            {isLink && (
+              <InputCheckbox
+                name="featured"
+                label="Feature on my page"
+                description="Pinned to the top as a larger card."
+                checked={featured}
+                onCheckedChange={(checked) => setFeatured(checked === true)}
+              />
+            )}
+
+            <ScheduleFields
+              startsLocal={startsLocal}
+              endsLocal={endsLocal}
+              onStartsChange={setStartsLocal}
+              onEndsChange={setEndsLocal}
+            />
+          </ResponsiveDialogBody>
+
+          {/* Outside the scrolling part, so it's seen wherever the form is scrolled to. */}
+          {state?.error && (
+            <p role="alert" className="text-sm text-destructive">
+              {state.error}
+            </p>
           )}
 
-          {isLink && <FeaturedCheckbox defaultChecked={defaults.featured} />}
-
-          <ScheduleFields
-            startsLocal={startsLocal}
-            endsLocal={endsLocal}
-            onStartsChange={setStartsLocal}
-            onEndsChange={setEndsLocal}
-          />
-
-          {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
-
-          <DialogFooter>
+          <ResponsiveDialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>
               Cancel
             </Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" disabled={isPending || thumbBusy}>
               {isPending && <Spinner />}
-              {isEdit ? "Save" : "Add"}
+              {isEdit ? "Save changes" : `Add ${copy.noun}`}
             </Button>
-          </DialogFooter>
+          </ResponsiveDialogFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }

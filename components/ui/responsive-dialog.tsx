@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 
 import {
   Dialog,
@@ -52,12 +53,12 @@ function useReturnFocus() {
   const target = React.useRef<HTMLElement | null>(null);
 
   return {
-    onOpenAutoFocus: () => {
+    remember: () => {
       const active = document.activeElement as HTMLElement | null;
       const menuButtonId = active?.closest("[role=menu]")?.getAttribute("aria-labelledby");
       target.current = menuButtonId ? document.getElementById(menuButtonId) : active;
     },
-    onCloseAutoFocus: (event: Event) => {
+    restore: (event: Event) => {
       if (!target.current?.isConnected) return;
       event.preventDefault();
       target.current.focus();
@@ -86,7 +87,12 @@ function ResponsiveDialogContent({
         className,
       )}
       style={{ ...viewportStyle, ...style }}
-      {...returnFocus}
+      onOpenAutoFocus={() => {
+        returnFocus.remember();
+        // A message left from the last action would cover the sheet on a phone.
+        toast.dismiss();
+      }}
+      onCloseAutoFocus={returnFocus.restore}
       {...props}
     />
   );
@@ -98,7 +104,10 @@ function ResponsiveDialogBody({ className, ...props }: React.ComponentProps<"div
     <div
       data-slot="responsive-dialog-body"
       // The negative margin leaves room for focus rings, which `overflow` would cut off.
-      className={cn("-mx-1 flex min-h-0 flex-col gap-5 overflow-y-auto px-1 py-0.5", className)}
+      className={cn(
+        "-mx-1 flex min-h-0 flex-col gap-5 overflow-y-auto px-1 py-0.5 *:shrink-0",
+        className,
+      )}
       {...props}
     />
   );

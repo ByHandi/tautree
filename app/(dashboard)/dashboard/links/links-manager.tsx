@@ -28,18 +28,10 @@ import { Logo } from "@/components/logo";
 import { PageHeader } from "@/components/page-header";
 import { type PreviewData, PreviewLayout } from "@/components/page-preview";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import Icon from "@/components/ui/icon";
-import { Spinner } from "@/components/ui/spinner";
 import { useWakePending } from "@/hooks/use-wake-pending";
-import { type LinkKind, groupLinks } from "@/lib/links";
+import { type LinkKind, describeLinkDeletion, groupLinks } from "@/lib/links";
 
 /** What a screen reader hears while a link is moved with the keyboard. */
 function dragAnnouncements(items: LinkItem[]): Announcements {
@@ -135,12 +127,10 @@ export function LinksManager({ links, preview }: { links: LinkItem[]; preview: P
     });
   }
 
-  function handleDelete() {
-    if (!deleting) return;
-    const id = deleting.id;
+  function handleDelete(link: LinkItem) {
     startTransition(async () => {
-      await deleteLink(id);
-      toast.success("Link deleted.");
+      await deleteLink(link.id);
+      toast.success(`Deleted “${link.title}”.`);
       setDeleting(null);
     });
   }
@@ -213,25 +203,13 @@ export function LinksManager({ links, preview }: { links: LinkItem[]; preview: P
         />
       )}
 
-      <Dialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete link?</DialogTitle>
-            <DialogDescription>
-              The link “{deleting?.title}” will be permanently deleted. This action can’t be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleting(null)} disabled={isPending}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
-              {isPending && <Spinner />}
-              Delete
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        item={deleting}
+        onClose={() => setDeleting(null)}
+        onConfirm={handleDelete}
+        isPending={isPending}
+        describe={describeLinkDeletion}
+      />
     </PreviewLayout>
   );
 }
