@@ -123,15 +123,15 @@ export default async function AnalyticsPage({
             No clicks in this period yet.
           </p>
         ) : (
-          <div className="flex h-40 items-end gap-1">
+          <div className="flex h-40 items-end">
             {series.map((s) => (
               <div
                 key={s.date.toISOString()}
-                className="group flex flex-1 flex-col items-center justify-end"
+                className="group flex h-full flex-1 flex-col items-center justify-end"
                 title={`${s.date.toLocaleDateString("en-US", { day: "numeric", month: "short" })}: ${s.count} clicks`}
               >
                 <div
-                  className="w-full rounded-sm bg-primary/80 transition-colors group-hover:bg-primary"
+                  className="w-4/5 rounded-sm bg-primary/80 transition-colors group-hover:bg-primary"
                   style={{
                     height: `${(s.count / maxCount) * 100}%`,
                     minHeight: s.count > 0 ? 2 : 0,

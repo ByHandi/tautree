@@ -17,6 +17,11 @@ When a milestone is complete, release it (details in
 
 ## [Unreleased]
 
+### Fixed
+
+- The bars in the "Clicks per day" chart on the Analytics page now match each day's clicks. Every
+  day with clicks was drawn as the same thin line.
+
 ## [0.4.0] - 2026-12-26
 
 Visitors can now save a creator as a phone contact. Upgrading: back up the database, then rebuild
