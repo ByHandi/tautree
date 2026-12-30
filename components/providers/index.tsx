@@ -10,7 +10,12 @@ function Providers({ children }: PropsWithChildren) {
   return (
     <ThemeProvider>
       {children}
-      <Toaster position="bottom-right" />
+      {/* `--toast-bottom` is set where a tab bar covers the bottom of the screen (globals.css). */}
+      <Toaster
+        position="bottom-right"
+        offset={{ bottom: "var(--toast-bottom, 24px)" }}
+        mobileOffset={{ bottom: "var(--toast-bottom, 16px)" }}
+      />
     </ThemeProvider>
   );
 }

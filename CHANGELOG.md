@@ -27,11 +27,19 @@ When a milestone is complete, release it (details in
   controls are at least 44px tall on phones.
 - Option pickers (link type, button shape and fill, font) can be changed with the arrow keys and
   tell screen readers which option is selected.
+- New navigation. On phones, the five dashboard pages are tabs at the bottom of the screen instead
+  of a hidden menu. The account button opens a menu with the dashboard theme (light, dark, or same
+  as the system) and sign out, and Moderation sits in the same layout as the rest of the app.
 
 ### Fixed
 
 - The bars in the "Clicks per day" chart on the Analytics page now match each day's clicks. Every
   day with clicks was drawn as the same thin line.
+
+### Security
+
+- The admin pages now check for the admin role themselves instead of relying on the layout around
+  them. Upgrading is recommended if other people have an account on your instance.
 
 ## [0.4.0] - 2026-12-26
 

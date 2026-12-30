@@ -4,6 +4,7 @@ import { format } from "date-fns";
 
 import { auth } from "@/auth";
 import { AnalyticsRangePicker } from "@/components/analytics-range-picker";
+import { PageHeader } from "@/components/page-header";
 import { BarRow } from "@/components/ui/bar-row";
 import { buttonVariants } from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
@@ -87,29 +88,34 @@ export default async function AnalyticsPage({
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
-          <p className="text-sm text-muted-foreground">
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Analytics"
+        description={
+          <>
             {format(since, "MMM d, yyyy")} – {format(until, "MMM d, yyyy")} · {days} days
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <AnalyticsRangePicker
-            from={format(since, "yyyy-MM-dd")}
-            to={format(until, "yyyy-MM-dd")}
-          />
-          <a
-            href={`/dashboard/analytics/export?from=${format(since, "yyyy-MM-dd")}&to=${format(until, "yyyy-MM-dd")}`}
-            className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
-            aria-label="Export CSV"
-            title="Export CSV"
-          >
-            <Icon name="download" />
-          </a>
-        </div>
-      </div>
+          </>
+        }
+        actions={
+          <>
+            <AnalyticsRangePicker
+              from={format(since, "yyyy-MM-dd")}
+              to={format(until, "yyyy-MM-dd")}
+            />
+            <a
+              href={`/dashboard/analytics/export?from=${format(since, "yyyy-MM-dd")}&to=${format(until, "yyyy-MM-dd")}`}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "icon" }),
+                "max-md:size-11 max-md:flex-none",
+              )}
+              aria-label="Export CSV"
+              title="Export CSV"
+            >
+              <Icon name="download" />
+            </a>
+          </>
+        }
+      />
 
       <StatGroup stats={stats} />
 

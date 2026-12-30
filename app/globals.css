@@ -169,3 +169,17 @@
     @apply font-sans;
   }
 }
+
+:root {
+  /* 60px of tabs and the border; see components/app-tab-bar.tsx. */
+  --tab-bar-height: 3.8125rem;
+}
+
+/* Where the mobile bars cover the top and bottom of the screen, keep a focused field and the
+   notifications clear of them. */
+@media (width < 48rem) {
+  html:has([data-slot="app-tab-bar"]) {
+    --toast-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + 0.75rem);
+    scroll-padding-block: 4.5rem calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + 1rem);
+  }
+}

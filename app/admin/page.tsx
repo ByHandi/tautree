@@ -1,12 +1,13 @@
 import { AdminUsersTable } from "./admin-users-table";
 
-import { auth } from "@/auth";
+import { PageHeader } from "@/components/page-header";
+import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 
 type SearchParams = Promise<{ q?: string }>;
 
 export default async function AdminPage({ searchParams }: { searchParams: SearchParams }) {
-  const session = await auth();
+  const adminId = await requireAdmin();
   const { q } = await searchParams;
   const query = q?.trim() ?? "";
 
@@ -47,17 +48,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     createdAt: u.createdAt.toISOString(),
     linkCount: u._count.links,
     clicks: u.links.reduce((sum, l) => sum + l.clicks, 0),
-    isSelf: u.id === session?.user?.id,
+    isSelf: u.id === adminId,
   }));
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
-        <p className="text-sm text-muted-foreground">
-          Moderate accounts — suspend public pages or remove abusive users.
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Moderation"
+        description="Suspend a public page or remove an abusive account."
+      />
 
       <AdminUsersTable rows={rows} query={query} />
     </div>
