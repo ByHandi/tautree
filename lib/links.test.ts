@@ -8,6 +8,7 @@ import {
   parseLinkKind,
   parseSchedule,
   parseThumbnail,
+  splitFeatured,
   validateTitle,
 } from "./links";
 
@@ -183,5 +184,31 @@ describe("normalizeUrl", () => {
   it("rejects hosts without a dot (e.g. localhost)", () => {
     expect(normalizeUrl("localhost")).toMatchObject({ ok: false });
     expect(normalizeUrl("https://localhost")).toMatchObject({ ok: false });
+  });
+});
+
+describe("splitFeatured", () => {
+  const link = (id: string, type: "LINK" | "HEADER" | "EMBED", featured = false) => ({
+    id,
+    type,
+    featured,
+  });
+
+  it("pins featured links and keeps the order of both groups", () => {
+    const { heroes, rest } = splitFeatured([
+      link("a", "LINK"),
+      link("b", "LINK", true),
+      link("c", "HEADER"),
+      link("d", "LINK", true),
+      link("e", "EMBED"),
+    ]);
+    expect(heroes.map((l) => l.id)).toEqual(["b", "d"]);
+    expect(rest.map((l) => l.id)).toEqual(["a", "c", "e"]);
+  });
+
+  it("never pins a header or an embed", () => {
+    const { heroes, rest } = splitFeatured([link("a", "HEADER", true), link("b", "EMBED", true)]);
+    expect(heroes).toEqual([]);
+    expect(rest).toHaveLength(2);
   });
 });

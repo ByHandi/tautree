@@ -11,6 +11,7 @@ import Icon from "@/components/ui/icon";
 import InputText from "@/components/ui/input-text";
 import { SectionCard } from "@/components/ui/section-card";
 import { Spinner } from "@/components/ui/spinner";
+import { useWakePending } from "@/hooks/use-wake-pending";
 import { SOCIAL_MAX } from "@/lib/social";
 
 export type SocialItem = { id: string; url: string };
@@ -24,6 +25,7 @@ export function SocialLinksManager({ socials }: { socials: SocialItem[] }) {
     undefined,
   );
   const [isPending, startTransition] = useTransition();
+  useWakePending(isAdding || isPending);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {

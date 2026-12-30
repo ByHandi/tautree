@@ -17,6 +17,12 @@ When a milestone is complete, release it (details in
 
 ## [Unreleased]
 
+### Added
+
+- Live preview of your public page next to Dashboard, Links, Appearance, and Settings on wide
+  screens. On Appearance it follows your choices before you save them, and a Preview button opens it
+  full screen on phones. Looking at the preview never counts as a view or a click.
+
 ### Changed
 
 - New colors, type scale, and corner radius across the app, in light and dark mode. Text, field
@@ -33,6 +39,8 @@ When a milestone is complete, release it (details in
 
 ### Fixed
 
+- Saving, adding, or deleting something no longer sometimes gets stuck on the loading spinner. The
+  change was saved, but the page didn't show it until you clicked or typed something else.
 - The bars in the "Clicks per day" chart on the Analytics page now match each day's clicks. Every
   day with clicks was drawn as the same thin line.
 

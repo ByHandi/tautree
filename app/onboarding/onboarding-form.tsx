@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { useWakePending } from "@/hooks/use-wake-pending";
 import { APP_DOMAIN } from "@/lib/site";
 import { USERNAME_MAX, normalizeUsername, validateUsername } from "@/lib/username";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ export function OnboardingForm({ suggestion }: { suggestion: string }) {
   const [username, setUsername] = useState(suggestion);
   const [check, setCheck] = useState<Availability>({ status: "idle" });
   const [state, formAction, isPending] = useActionState(claimUsername, undefined);
+  useWakePending(isPending);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {

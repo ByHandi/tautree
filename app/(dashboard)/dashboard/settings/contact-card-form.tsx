@@ -10,6 +10,7 @@ import InputSwitch from "@/components/ui/input-switch";
 import InputText from "@/components/ui/input-text";
 import { SectionCard } from "@/components/ui/section-card";
 import { Spinner } from "@/components/ui/spinner";
+import { useWakePending } from "@/hooks/use-wake-pending";
 import { CONTACT_EMAIL_MAX, CONTACT_PHONE_MAX, CONTACT_TEXT_MAX } from "@/lib/vcard";
 
 type Props = {
@@ -32,6 +33,7 @@ export function ContactCardForm({
     updateContactCard,
     undefined,
   );
+  useWakePending(isPending);
 
   useEffect(() => {
     if (state?.ok) toast.success("Contact card saved.");

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import Icon from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
+import { useWakePending } from "@/hooks/use-wake-pending";
 import type { LinkKind } from "@/lib/links";
 
 type AdminLink = {
@@ -31,6 +32,7 @@ type AdminLink = {
 export function AdminUserLinks({ links }: { links: AdminLink[] }) {
   const [deleting, setDeleting] = useState<AdminLink | null>(null);
   const [isPending, startTransition] = useTransition();
+  useWakePending(isPending);
 
   function handleDelete() {
     if (!deleting) return;
