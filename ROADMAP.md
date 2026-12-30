@@ -143,7 +143,7 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 - [x] Link form as a bottom sheet on mobile, and a delete dialog that says what gets lost — [#75](https://github.com/ByHandi/tautree/issues/75)
 - [x] Dashboard home: share card and most clicked links — [#76](https://github.com/ByHandi/tautree/issues/76)
 - [x] Analytics: chart with a scale and tooltips, readable source names — [#77](https://github.com/ByHandi/tautree/issues/77)
-- [ ] Appearance: every choice shows in the live preview before saving — [#78](https://github.com/ByHandi/tautree/issues/78)
+- [x] Appearance: every choice shows in the live preview before saving — [#78](https://github.com/ByHandi/tautree/issues/78)
 - [ ] Settings: clearly separated sections — [#79](https://github.com/ByHandi/tautree/issues/79)
 - [x] Moderation that works on a phone — [#80](https://github.com/ByHandi/tautree/issues/80)
 

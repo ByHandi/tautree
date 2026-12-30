@@ -49,6 +49,8 @@ When a milestone is complete, release it (details in
   reach. Deleting a link says which one and how many clicks go with it.
 - The dashboard starts with your page's address and buttons to copy it, share it, or download its QR
   code, followed by your most clicked links. "Total links" no longer counts headers.
+- On the Appearance page, "Save changes" stays at the top, and themes can be picked with the arrow
+  keys. The live preview replaces the sample buttons.
 
 ### Fixed
 

@@ -39,7 +39,7 @@ function SegmentedControl<T extends string>({
         <RadioGroup.Item
           key={option.value}
           value={option.value}
-          className="relative flex min-w-0 items-center justify-center gap-1.5 rounded-sm px-2 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:after:absolute pointer-coarse:after:-inset-y-[3px] pointer-coarse:after:inset-x-0 data-checked:bg-raised data-checked:text-foreground data-checked:shadow-sm"
+          className="relative flex min-w-0 items-center justify-center gap-1.5 rounded-sm px-1 text-sm sm:px-2 font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:after:absolute pointer-coarse:after:-inset-y-[3px] pointer-coarse:after:inset-x-0 data-checked:bg-raised data-checked:text-foreground data-checked:shadow-sm"
         >
           {option.icon && <Icon name={option.icon} className="size-4.5 shrink-0" />}
           <span className="truncate">{option.label}</span>
