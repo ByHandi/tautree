@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import InputText from "@/components/ui/input-text";
 import InputTextarea from "@/components/ui/input-textarea";
 import { Spinner } from "@/components/ui/spinner";
+import { useWakePending } from "@/hooks/use-wake-pending";
 import { BIO_MAX, NAME_MAX } from "@/lib/profile";
 
 type Props = {
@@ -23,6 +24,8 @@ export function SettingsForm({ username, name, bio, avatarUrl }: Props) {
     updateProfile,
     undefined,
   );
+
+  useWakePending(isPending);
 
   // Mirror inputs locally for live preview + character counter.
   const [nameValue, setNameValue] = useState(name ?? "");

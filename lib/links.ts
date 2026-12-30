@@ -50,6 +50,16 @@ export function liveScheduleWhere(now: Date) {
   };
 }
 
+/**
+ * Split a page's links the way visitors see them: featured links are pinned to the top as larger
+ * cards, everything else keeps its order (and grouping headers) below. Only plain links can be
+ * featured.
+ */
+export function splitFeatured<T extends { type: LinkKind; featured: boolean }>(links: T[]) {
+  const isHero = (link: T) => link.featured && link.type === "LINK";
+  return { heroes: links.filter(isHero), rest: links.filter((link) => !isHero(link)) };
+}
+
 export type TitleCheck = { ok: true } | { ok: false; reason: string };
 export type UrlCheck = { ok: true; url: string } | { ok: false; reason: string };
 

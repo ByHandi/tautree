@@ -24,6 +24,7 @@ import { deleteLink, reorderLinks, toggleLink } from "./actions";
 import { LinkFormDialog } from "./link-form-dialog";
 
 import { PageHeader } from "@/components/page-header";
+import { type PreviewData, PreviewLayout } from "@/components/page-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +38,7 @@ import {
 import Icon from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
+import { useWakePending } from "@/hooks/use-wake-pending";
 import type { LinkKind } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
@@ -156,11 +158,12 @@ function SortableLinkRow({
   );
 }
 
-export function LinksManager({ links }: { links: LinkItem[] }) {
+export function LinksManager({ links, preview }: { links: LinkItem[]; preview: PreviewData }) {
   // `undefined` = form closed, `null` = create mode, object = edit mode.
   const [editing, setEditing] = useState<LinkItem | null | undefined>(undefined);
   const [deleting, setDeleting] = useState<LinkItem | null>(null);
   const [isPending, startTransition] = useTransition();
+  useWakePending(isPending);
   // Stable, hydration-safe id for DndContext. Without it, dnd-kit falls back to
   // a module-global counter that diverges between server and client renders,
   // producing an aria-describedby hydration mismatch.
@@ -208,85 +211,91 @@ export function LinksManager({ links }: { links: LinkItem[] }) {
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <PageHeader
-        title="Links"
-        description="Drag to reorder, switch a link off to hide it, or edit it anytime."
-        actions={
-          <Button onClick={() => setEditing(null)}>
-            <Icon name="plus" />
-            Add link
-          </Button>
-        }
-      />
-
-      {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-12 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-muted">
-            <Icon name="link" className="size-5 text-muted-foreground" />
-          </span>
-          <div className="flex flex-col gap-1">
-            <p className="font-medium">No links yet</p>
-            <p className="text-sm text-muted-foreground">
-              Add your first link to start building your public page.
-            </p>
-          </div>
-          <Button onClick={() => setEditing(null)} variant="outline">
-            <Icon name="plus" />
-            Add link
-          </Button>
-        </div>
-      ) : (
-        <DndContext
-          id={dndId}
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext items={items.map((l) => l.id)} strategy={verticalListSortingStrategy}>
-            <ul className="flex flex-col gap-2">
-              {items.map((link) => (
-                <SortableLinkRow
-                  key={link.id}
-                  link={link}
-                  isPending={isPending}
-                  onToggle={handleToggle}
-                  onEdit={setEditing}
-                  onDelete={setDeleting}
-                />
-              ))}
-            </ul>
-          </SortableContext>
-        </DndContext>
-      )}
-
-      {editing !== undefined && (
-        <LinkFormDialog
-          key={editing ? editing.id : "new"}
-          link={editing}
-          onClose={() => setEditing(undefined)}
+    <PreviewLayout
+      header={
+        <PageHeader
+          title="Links"
+          description="Drag to reorder, switch a link off to hide it, or edit it anytime."
+          actions={
+            <Button onClick={() => setEditing(null)}>
+              <Icon name="plus" />
+              Add link
+            </Button>
+          }
         />
-      )}
+      }
+      preview={preview}
+    >
+      <div className="flex max-w-3xl flex-col gap-6">
+        {items.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-12 text-center">
+            <span className="flex size-12 items-center justify-center rounded-full bg-muted">
+              <Icon name="link" className="size-5 text-muted-foreground" />
+            </span>
+            <div className="flex flex-col gap-1">
+              <p className="font-medium">No links yet</p>
+              <p className="text-sm text-muted-foreground">
+                Add your first link to start building your public page.
+              </p>
+            </div>
+            <Button onClick={() => setEditing(null)} variant="outline">
+              <Icon name="plus" />
+              Add link
+            </Button>
+          </div>
+        ) : (
+          <DndContext
+            id={dndId}
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext items={items.map((l) => l.id)} strategy={verticalListSortingStrategy}>
+              <ul className="flex flex-col gap-2">
+                {items.map((link) => (
+                  <SortableLinkRow
+                    key={link.id}
+                    link={link}
+                    isPending={isPending}
+                    onToggle={handleToggle}
+                    onEdit={setEditing}
+                    onDelete={setDeleting}
+                  />
+                ))}
+              </ul>
+            </SortableContext>
+          </DndContext>
+        )}
 
-      <Dialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete link?</DialogTitle>
-            <DialogDescription>
-              The link “{deleting?.title}” will be permanently deleted. This action can’t be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleting(null)} disabled={isPending}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
-              {isPending && <Spinner />}
-              Delete
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+        {editing !== undefined && (
+          <LinkFormDialog
+            key={editing ? editing.id : "new"}
+            link={editing}
+            onClose={() => setEditing(undefined)}
+          />
+        )}
+
+        <Dialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Delete link?</DialogTitle>
+              <DialogDescription>
+                The link “{deleting?.title}” will be permanently deleted. This action can’t be
+                undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDeleting(null)} disabled={isPending}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
+                {isPending && <Spinner />}
+                Delete
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </PreviewLayout>
   );
 }

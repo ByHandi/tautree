@@ -18,6 +18,7 @@ import Icon from "@/components/ui/icon";
 import InputText from "@/components/ui/input-text";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Spinner } from "@/components/ui/spinner";
+import { useWakePending } from "@/hooks/use-wake-pending";
 import { type LinkKind, THUMBNAIL_MAX_CHARS, TITLE_MAX } from "@/lib/links";
 
 type EditableLink = {
@@ -285,6 +286,7 @@ export function LinkFormDialog({
     isEdit ? updateLink : createLink,
     undefined,
   );
+  useWakePending(isPending);
 
   const [kind, setKind] = useState<LinkKind>(defaults.kind);
   const isHeader = kind === "HEADER";

@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import Icon from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
+import { useWakePending } from "@/hooks/use-wake-pending";
 
 export type AdminUserRow = {
   id: string;
@@ -37,6 +38,7 @@ export function AdminUsersTable({ rows, query }: { rows: AdminUserRow[]; query: 
   const [deleting, setDeleting] = useState<AdminUserRow | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  useWakePending(isPending);
 
   function handleSuspend(user: AdminUserRow) {
     setPendingId(user.id);
