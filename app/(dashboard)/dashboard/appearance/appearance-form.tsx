@@ -8,6 +8,7 @@ import { updateTheme } from "./actions";
 
 import { PageHeader } from "@/components/page-header";
 import { PreviewButton, type PreviewData, PreviewLayout } from "@/components/page-preview";
+import { ThemeSwatch } from "@/components/theme-swatch";
 import { Button } from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
 import { SectionCard } from "@/components/ui/section-card";
@@ -25,24 +26,6 @@ import {
   type ThemeId,
   customTheme,
 } from "@/lib/themes";
-
-/** A tiny page in a theme's colors. Decorative: the option's label names it. */
-function ThemeSwatch({ theme }: { theme: Theme }) {
-  const button = { background: theme.card, borderColor: theme.cardBorder };
-
-  return (
-    <span
-      aria-hidden
-      className="flex h-20 flex-col items-center justify-center gap-1.5 rounded-sm border px-4"
-      style={{ background: theme.page }}
-    >
-      <span className="size-4 rounded-full border" style={button} />
-      <span className="h-1 w-8 rounded-full" style={{ background: theme.text }} />
-      <span className="h-3 w-full rounded-xs border" style={button} />
-      <span className="h-3 w-full rounded-xs border" style={button} />
-    </span>
-  );
-}
 
 /** The presets and the custom theme. A radio group underneath: arrow keys move the selection. */
 function ThemePicker({

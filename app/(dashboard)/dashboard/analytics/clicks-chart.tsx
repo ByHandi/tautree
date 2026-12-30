@@ -2,20 +2,16 @@
 
 import { useState } from "react";
 
-import { axisSteps, labelPositions } from "@/lib/analytics";
+import {
+  ChartBars,
+  ChartScale,
+  DateLabels,
+  type Day,
+  formatDay,
+  placeAt,
+} from "@/components/chart-parts";
+import { axisSteps } from "@/lib/analytics";
 import { formatCount } from "@/lib/format";
-import { cn } from "@/lib/utils";
-
-type Day = { day: string; count: number };
-
-/** Bars touch once a period is so long that the gaps would be thinner than a pixel. */
-const MAX_DAYS_WITH_GAPS = 100;
-const MAX_DATE_LABELS = 7;
-
-/** Days are UTC days, so they're formatted in UTC too. */
-function formatDay(day: string, options: Intl.DateTimeFormatOptions) {
-  return new Date(day).toLocaleDateString("en-US", { timeZone: "UTC", ...options });
-}
 
 /** Where the keyboard moves to from the current day, or null for keys the chart doesn't use. */
 function nextIndex(key: string, index: number, last: number): number | null {
@@ -37,34 +33,6 @@ function nextIndex(key: string, index: number, last: number): number | null {
     default:
       return null;
   }
-}
-
-function DateLabels({ data }: { data: Day[] }) {
-  const positions = labelPositions(data.length, MAX_DATE_LABELS);
-
-  return (
-    <div className="relative h-4 text-xs text-muted-foreground" aria-hidden>
-      {positions.map((index, i) => (
-        <span
-          key={index}
-          className={cn(
-            "absolute whitespace-nowrap",
-            // Every other label on phones, where seven don't fit.
-            positions.length > 4 && i % 2 === 1 && "max-md:hidden",
-          )}
-          style={placeAt(index, data.length)}
-        >
-          {formatDay(data[index].day, { month: "short", day: "numeric" })}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-/** Center something on a bar, sliding it inward near the edges so it never sticks out. */
-function placeAt(index: number, length: number): React.CSSProperties {
-  const center = ((index + 0.5) / length) * 100;
-  return { left: `${center}%`, transform: `translateX(-${center}%)` };
 }
 
 /**
@@ -109,17 +77,7 @@ export function ClicksChart({ data }: { data: Day[] }) {
 
   return (
     <div className="relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 pt-2">
-      <div
-        className="flex h-50 flex-col-reverse justify-between text-right text-xs leading-none text-muted-foreground tabular-nums"
-        aria-hidden
-      >
-        {steps.map((step) => (
-          // No height of its own, so each number is centered on its gridline.
-          <span key={step} className="flex h-0 items-center justify-end">
-            {step.toLocaleString("en-US")}
-          </span>
-        ))}
-      </div>
+      <ChartScale steps={steps} />
 
       <div
         role="slider"
@@ -139,31 +97,7 @@ export function ClicksChart({ data }: { data: Day[] }) {
         onBlur={() => setActive(null)}
         onKeyDown={handleKeyDown}
       >
-        <div className="absolute inset-0 flex flex-col justify-between" aria-hidden>
-          {steps.map((step) => (
-            <span key={step} className="h-px bg-border last:bg-input" />
-          ))}
-        </div>
-
-        <div className="absolute inset-0 flex items-end" aria-hidden>
-          {data.map((d, index) => (
-            <span
-              key={d.day}
-              className={cn(
-                "flex h-full flex-1 items-end justify-center",
-                index === selected && "bg-foreground/8",
-              )}
-            >
-              <span
-                className={cn(
-                  "bg-brand",
-                  data.length > MAX_DAYS_WITH_GAPS ? "w-full" : "w-2/3 rounded-t-[3px]",
-                )}
-                style={{ height: `${(d.count / top) * 100}%`, minHeight: d.count > 0 ? 2 : 0 }}
-              />
-            </span>
-          ))}
-        </div>
+        <ChartBars data={data} steps={steps} selected={selected} />
 
         {selected !== null && tooltip && (
           <div

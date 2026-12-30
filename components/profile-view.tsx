@@ -147,7 +147,7 @@ function SaveContactButton({
 }
 
 /** Stands in for a player in the preview, so opening the dashboard doesn't load YouTube or Spotify. */
-function EmbedPlaceholder({
+export function EmbedPlaceholder({
   embed,
   title,
   theme,
