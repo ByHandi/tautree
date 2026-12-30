@@ -28,6 +28,8 @@ When a milestone is complete, release it (details in
   off, and social icons are easier to tap and have names for screen readers.
 - Sharing a page opens as a sheet from the bottom on phones, with a larger QR code and the full
   address.
+- A new landing page that shows what you get: sample pages in different themes, a group of links, and
+  a clicks chart, all drawn with your instance's own address.
 
 ## [0.6.0] - 2026-12-30
 

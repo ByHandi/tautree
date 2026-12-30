@@ -151,7 +151,7 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 
 - [x] Warna tema preset yang mudah dibaca — [#81](https://github.com/ByHandi/tautree/issues/81)
 - [x] Halaman publik dan share sheet — [#82](https://github.com/ByHandi/tautree/issues/82)
-- [ ] Landing page — [#83](https://github.com/ByHandi/tautree/issues/83)
+- [x] Landing page — [#83](https://github.com/ByHandi/tautree/issues/83)
 - [ ] Halaman sign-in, onboarding, dan not-found — [#84](https://github.com/ByHandi/tautree/issues/84)
 - [ ] Screenshot README — [#85](https://github.com/ByHandi/tautree/issues/85)
 
