@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 
 import { auth } from "@/auth";
+import { PageHeader } from "@/components/page-header";
 import { QrCard } from "@/components/qr-card";
 import { buttonVariants } from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
@@ -57,23 +58,23 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Hi{user?.name ? `, ${user.name}` : ""} 👋
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Your public page:{" "}
-          <Link
-            href={publicHref}
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-foreground underline underline-offset-4"
-          >
-            {APP_DOMAIN}/{user?.username}
-          </Link>
-        </p>
-      </div>
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageHeader
+        title={`Hi${user?.name ? `, ${user.name}` : ""}`}
+        description={
+          <>
+            Your public page:{" "}
+            <Link
+              href={publicHref}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-brand hover:underline"
+            >
+              {APP_DOMAIN}/{user?.username}
+            </Link>
+          </>
+        }
+      />
 
       <StatGroup stats={stats} />
 

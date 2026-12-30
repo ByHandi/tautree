@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AppearanceForm } from "./appearance-form";
 
 import { auth } from "@/auth";
+import { PageHeader } from "@/components/page-header";
 import { parseButtonFill, parseButtonShape } from "@/lib/button-style";
 import { db } from "@/lib/db";
 import { parseFont } from "@/lib/fonts";
@@ -22,13 +23,11 @@ export default async function AppearancePage() {
   const customPalette = parseCustomPalette(user.customTheme) ?? DEFAULT_CUSTOM_PALETTE;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Appearance</h1>
-        <p className="text-sm text-muted-foreground">
-          Pick a color theme and button style for your public page.
-        </p>
-      </div>
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageHeader
+        title="Appearance"
+        description="Pick a color theme and button style for your public page."
+      />
 
       <AppearanceForm
         current={current}

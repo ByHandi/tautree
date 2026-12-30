@@ -8,6 +8,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
@@ -101,4 +102,5 @@ export {
   ResponsiveDialogFooter,
   DialogHeader as ResponsiveDialogHeader,
   DialogTitle as ResponsiveDialogTitle,
+  DialogTrigger as ResponsiveDialogTrigger,
 };

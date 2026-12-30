@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { deleteLink, reorderLinks, toggleLink } from "./actions";
 import { LinkFormDialog } from "./link-form-dialog";
 
+import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -207,16 +208,17 @@ export function LinksManager({ links }: { links: LinkItem[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {items.length === 0 ? "No links yet." : `${items.length} links`}
-        </p>
-        <Button onClick={() => setEditing(null)}>
-          <Icon name="plus" />
-          Add link
-        </Button>
-      </div>
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageHeader
+        title="Links"
+        description="Drag to reorder, switch a link off to hide it, or edit it anytime."
+        actions={
+          <Button onClick={() => setEditing(null)}>
+            <Icon name="plus" />
+            Add link
+          </Button>
+        }
+      />
 
       {items.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-12 text-center">

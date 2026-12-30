@@ -27,7 +27,7 @@ export function AnalyticsRangePicker({ from, to }: { from: string; to: string })
   return (
     <DateRangePicker
       popoverAlign="end"
-      className="max-w-xs"
+      className="md:max-w-xs"
       value={value}
       onValueChange={onValueChange}
       numberOfMonths={2}

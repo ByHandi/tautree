@@ -6,6 +6,7 @@ import { SettingsForm } from "./settings-form";
 import { SocialLinksManager } from "./social-links-manager";
 
 import { auth } from "@/auth";
+import { PageHeader } from "@/components/page-header";
 import { db } from "@/lib/db";
 import { APP_DOMAIN } from "@/lib/site";
 
@@ -28,29 +29,27 @@ export default async function SettingsPage() {
       socials: { orderBy: { order: "asc" }, select: { id: true, url: true } },
     },
   });
-  if (!user) redirect("/login");
+  if (!user?.username) redirect("/login");
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
-        <p className="text-sm text-muted-foreground">
-          Set up how your public profile looks at{" "}
-          {user.username ? (
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageHeader
+        title="Settings"
+        description={
+          <>
+            Your public profile at{" "}
             <Link
               href={`/${user.username}`}
               target="_blank"
               rel="noreferrer"
-              className="font-medium text-foreground underline underline-offset-4"
+              className="font-medium text-brand hover:underline"
             >
               {APP_DOMAIN}/{user.username}
             </Link>
-          ) : (
-            "your public page"
-          )}
-          .
-        </p>
-      </div>
+            .
+          </>
+        }
+      />
 
       <SettingsForm
         username={user.username}

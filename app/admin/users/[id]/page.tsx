@@ -5,9 +5,11 @@ import { AdminUserLinks } from "./admin-user-links";
 
 import { Badge } from "@/components/ui/badge";
 import Icon from "@/components/ui/icon";
+import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 
 export default async function AdminUserDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
 
   const user = await db.user.findUnique({
@@ -30,7 +32,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
   if (!user) notFound();
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="flex max-w-3xl flex-col gap-6">
       <Link
         href="/admin"
         className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"

@@ -3,171 +3,96 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { signOutAction } from "@/app/(dashboard)/actions";
+import { AccountMenu } from "@/components/account-menu";
 import { Logo } from "@/components/logo";
-import { SidebarThemeToggle } from "@/components/theme-toggle";
 import Icon from "@/components/ui/icon";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
-  SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import type { ShellUser } from "@/lib/current-user";
+import { ADMIN_NAV_ITEM, NAV_ITEMS, isCurrentPage } from "@/lib/navigation";
 
-type SidebarUser = {
-  username: string | null;
-  name: string | null;
-  email: string | null;
-  image: string | null;
-};
+type NavItem = (typeof NAV_ITEMS)[number] | typeof ADMIN_NAV_ITEM;
 
-const navItems = [
-  {
-    title: "Dashboard",
-    href: "/dashboard",
-    icon: "layout-dashboard",
-  },
-  {
-    title: "Links",
-    href: "/dashboard/links",
-    icon: "link",
-  },
-  {
-    title: "Analytics",
-    href: "/dashboard/analytics",
-    icon: "chart-no-axes-column",
-  },
-  {
-    title: "Appearance",
-    href: "/dashboard/appearance",
-    icon: "palette",
-  },
-  {
-    title: "Settings",
-    href: "/dashboard/settings",
-    icon: "settings",
-  },
-] as const;
+function NavLink({ item }: { item: NavItem }) {
+  const isCurrent = isCurrentPage(usePathname(), item.href);
 
-function AppSidebar({ user, isAdmin = false }: { user: SidebarUser; isAdmin?: boolean }) {
-  const { setOpenMobile } = useSidebar();
-  const pathname = usePathname();
-  const publicHref = user.username ? `/${user.username}` : "/";
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild isActive={isCurrent} tooltip={item.title}>
+        <Link href={item.href} aria-current={isCurrent ? "page" : undefined}>
+          <Icon name={item.icon} />
+          <span>{item.title}</span>
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+}
+
+function AppSidebar({ user }: { user: ShellUser }) {
+  const { isMobile } = useSidebar();
+  // The top bar and tab bar take over on mobile, so there's no drawer.
+  if (isMobile) return null;
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem className="flex gap-2">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-              <Logo className="size-5" />
-            </span>
-
-            <span className="flex min-w-0 flex-col overflow-hidden leading-none whitespace-nowrap transition-[width,opacity] group-data-[collapsible=icon]:opacity-0">
-              <span className="font-medium">Tautree</span>
-              <span className="text-xs text-sidebar-foreground/70">Dashboard</span>
-            </span>
-          </SidebarMenuItem>
-        </SidebarMenu>
+      <SidebarHeader className="flex-row items-center justify-between px-4 pt-5 pb-3 group-data-[collapsible=icon]:flex-col">
+        <Link
+          href="/dashboard"
+          className="flex items-center gap-2.5 rounded-md font-semibold outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+            <Logo className="size-5" />
+          </span>
+          <span className="group-data-[collapsible=icon]:hidden">Tautree</span>
+        </Link>
+        <SidebarTrigger className="text-muted-foreground" />
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Platform</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.title} onClick={() => setOpenMobile(false)}>
-                  <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.title}>
-                    <Link href={item.href}>
-                      <Icon name={item.icon} />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        <nav aria-label="Main" className="flex flex-col gap-3 px-4 py-2">
+          <SidebarMenu>
+            {NAV_ITEMS.map((item) => (
+              <NavLink key={item.href} item={item} />
+            ))}
+          </SidebarMenu>
 
-        {isAdmin && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Admin</SidebarGroupLabel>
-            <SidebarGroupContent>
+          {user.isAdmin && (
+            <SidebarGroup>
+              <SidebarGroupLabel>Admin</SidebarGroupLabel>
               <SidebarMenu>
-                <SidebarMenuItem onClick={() => setOpenMobile(false)}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname.startsWith("/admin")}
-                    tooltip="Moderation"
-                  >
-                    <Link href="/admin">
-                      <Icon name="shield" />
-                      <span>Moderation</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                <NavLink item={ADMIN_NAV_ITEM} />
               </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
+            </SidebarGroup>
+          )}
+        </nav>
       </SidebarContent>
 
-      <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="View public page">
-              <Link href={publicHref} target="_blank" rel="noreferrer">
-                <Icon name="external-link" />
-                <span>View public page</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-
-          <SidebarMenuItem>
-            <div className="flex items-center gap-2 overflow-hidden px-2 py-1.5">
-              <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-medium">
-                {user.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={user.image} alt="" className="size-full object-cover" />
-                ) : (
-                  (user.name ?? user.email ?? "?").charAt(0).toUpperCase()
-                )}
-              </span>
-              <span className="flex min-w-0 flex-col overflow-hidden leading-tight whitespace-nowrap group-data-[collapsible=icon]:hidden">
-                <span className="truncate text-sm font-medium">{user.name ?? user.username}</span>
-                <span className="truncate text-xs text-sidebar-foreground/70">
-                  @{user.username}
-                </span>
-              </span>
-            </div>
-          </SidebarMenuItem>
-
-          <SidebarMenuItem>
-            <SidebarThemeToggle />
-          </SidebarMenuItem>
-
-          <SidebarMenuItem>
-            <form action={signOutAction}>
-              <SidebarMenuButton
-                type="submit"
-                tooltip="Sign out"
-                className="text-destructive hover:text-destructive hover:bg-destructive/20"
-              >
-                <Icon name="log-out" />
-                <span>Sign out</span>
+      <SidebarFooter className="px-4 pb-4">
+        {user.username && (
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="View public page">
+                <Link href={`/${user.username}`} target="_blank" rel="noreferrer">
+                  <Icon name="external-link" />
+                  <span>View public page</span>
+                </Link>
               </SidebarMenuButton>
-            </form>
-          </SidebarMenuItem>
-        </SidebarMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        )}
+        <AccountMenu user={user} />
       </SidebarFooter>
 
       <SidebarRail />
