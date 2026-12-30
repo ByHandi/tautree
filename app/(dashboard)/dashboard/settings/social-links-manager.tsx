@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { type SocialFormState, addSocial, removeSocial } from "./actions";
+import { addSocial, removeSocial } from "./actions";
 
 import { SocialIcon } from "@/components/social-icon";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,9 @@ import Icon from "@/components/ui/icon";
 import InputText from "@/components/ui/input-text";
 import { SectionCard } from "@/components/ui/section-card";
 import { Spinner } from "@/components/ui/spinner";
+import { useFormAction } from "@/hooks/use-form-action";
 import { useWakePending } from "@/hooks/use-wake-pending";
+import { displayUrl } from "@/lib/links";
 import { SOCIAL_MAX } from "@/lib/social";
 
 export type SocialItem = { id: string; url: string };
@@ -20,12 +22,9 @@ export function SocialLinksManager({ socials }: { socials: SocialItem[] }) {
   const [items, setItems] = useState(socials);
   useEffect(() => setItems(socials), [socials]);
 
-  const [state, formAction, isAdding] = useActionState<SocialFormState, FormData>(
-    addSocial,
-    undefined,
-  );
+  const [state, handleAdd, isAdding] = useFormAction(addSocial);
   const [isPending, startTransition] = useTransition();
-  useWakePending(isAdding || isPending);
+  useWakePending(isPending);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -47,20 +46,20 @@ export function SocialLinksManager({ socials }: { socials: SocialItem[] }) {
   return (
     <SectionCard
       title="Social icons"
-      description="Small icons shown in your profile header, separate from your link buttons."
+      description={`Small icons in your page header, separate from your link buttons. Up to ${SOCIAL_MAX}.`}
     >
       {items.length > 0 && (
         <ul className="flex flex-col gap-2">
           {items.map((s) => (
-            <li key={s.id} className="flex items-center gap-3 rounded-lg border bg-card p-2.5">
-              <SocialIcon url={s.url} className="size-5 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 flex-1 truncate text-sm">{s.url}</span>
+            <li key={s.id} className="flex items-center gap-3 min-h-11 rounded-md bg-muted pl-3">
+              <SocialIcon url={s.url} className="size-4.5 shrink-0" />
+              <span className="min-w-0 flex-1 truncate text-sm">{displayUrl(s.url)}</span>
               <Button
                 variant="ghost"
-                size="icon-sm"
+                size="icon"
                 onClick={() => handleRemove(s.id)}
                 disabled={isPending}
-                aria-label="Remove social link"
+                aria-label={`Remove ${displayUrl(s.url)}`}
               >
                 <Icon name="x" />
               </Button>
@@ -70,9 +69,11 @@ export function SocialLinksManager({ socials }: { socials: SocialItem[] }) {
       )}
 
       {atMax ? (
-        <p className="text-xs text-muted-foreground">Maximum of {SOCIAL_MAX} reached.</p>
+        <p className="text-small text-muted-foreground">
+          That’s all {SOCIAL_MAX}. Remove one to add another.
+        </p>
       ) : (
-        <form ref={formRef} action={formAction} className="flex items-start gap-2">
+        <form ref={formRef} onSubmit={handleAdd} className="flex items-start gap-2">
           <div className="flex-1">
             <InputText
               name="url"
@@ -92,7 +93,11 @@ export function SocialLinksManager({ socials }: { socials: SocialItem[] }) {
         </form>
       )}
 
-      {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
+      {state?.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {state.error}
+        </p>
+      )}
     </SectionCard>
   );
 }

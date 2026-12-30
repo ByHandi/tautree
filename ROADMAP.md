@@ -96,9 +96,9 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 
 **Link content**
 
-- [x] Social icon row — `SocialLink` model (url + order, cap `SOCIAL_MAX`=8), add/remove manager on the Profile page, icons derived via `detectPlatform`/`SocialIcon`, icon row rendered in the public header (opens a new tab, doesn't track clicks)
+- [x] Social icon row — `SocialLink` model (url + order, cap `SOCIAL_MAX`=8), add/remove manager on the Settings page, icons derived via `detectPlatform`/`SocialIcon`, icon row rendered in the public header (opens a new tab, doesn't track clicks)
 - [x] Featured/pinned link — `featured` column on Link (LINK only), checkbox in the dialog + star in the dashboard, pinned to the top of the public page as a hero card (larger padding/text/icon), the rest stay ordered + grouped
-- [x] vCard "Save contact" — opt-in `contactEnabled` + phone/public email/organization/job title columns on User, `lib/vcard.ts` (validators + vCard 3.0 builder with RFC 6350 escaping and UTF-8-safe folding, injection tests), Contact card section on the Profile page, "Save contact" pill in the public header downloading from `GET /api/vcard/[username]` (rate limited, same 404 for unknown/suspended/opted-out, contact details never in the page HTML) — [#57](https://github.com/ByHandi/tautree/issues/57)
+- [x] vCard "Save contact" — opt-in `contactEnabled` + phone/public email/organization/job title columns on User, `lib/vcard.ts` (validators + vCard 3.0 builder with RFC 6350 escaping and UTF-8-safe folding, injection tests), Contact card section on the Settings page, "Save contact" pill in the public header downloading from `GET /api/vcard/[username]` (rate limited, same 404 for unknown/suspended/opted-out, contact details never in the page HTML) — [#57](https://github.com/ByHandi/tautree/issues/57)
 
 **Growth / interaction**
 
@@ -144,7 +144,7 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 - [x] Dashboard home: share card and most clicked links — [#76](https://github.com/ByHandi/tautree/issues/76)
 - [x] Analytics: chart with a scale and tooltips, readable source names — [#77](https://github.com/ByHandi/tautree/issues/77)
 - [x] Appearance: every choice shows in the live preview before saving — [#78](https://github.com/ByHandi/tautree/issues/78)
-- [ ] Settings: clearly separated sections — [#79](https://github.com/ByHandi/tautree/issues/79)
+- [x] Settings: clearly separated sections — [#79](https://github.com/ByHandi/tautree/issues/79)
 - [x] Moderation that works on a phone — [#80](https://github.com/ByHandi/tautree/issues/80)
 
 **[v0.7.0](https://github.com/ByHandi/tautree/milestone/8) — Public page, landing page, and sign-in**
