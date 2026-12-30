@@ -29,10 +29,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
       id: true,
       username: true,
       email: true,
-      name: true,
       role: true,
       suspended: true,
-      createdAt: true,
       _count: { select: { links: true } },
       links: { select: { clicks: true } },
     },
@@ -42,10 +40,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     id: u.id,
     username: u.username,
     email: u.email,
-    name: u.name,
     role: u.role,
     suspended: u.suspended,
-    createdAt: u.createdAt.toISOString(),
     linkCount: u._count.links,
     clicks: u.links.reduce((sum, l) => sum + l.clicks, 0),
     isSelf: u.id === adminId,
@@ -55,7 +51,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Moderation"
-        description="Suspend a public page or remove an abusive account."
+        description="Suspend public pages or remove abusive accounts."
       />
 
       <AdminUsersTable rows={rows} query={query} />

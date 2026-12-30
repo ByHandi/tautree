@@ -145,7 +145,7 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 - [x] Analytics: chart dengan skala dan tooltip, nama sumber yang mudah dibaca — [#77](https://github.com/ByHandi/tautree/issues/77)
 - [ ] Appearance: semua pilihan langsung kelihatan di live preview sebelum disimpan — [#78](https://github.com/ByHandi/tautree/issues/78)
 - [ ] Settings: section yang terpisah jelas — [#79](https://github.com/ByHandi/tautree/issues/79)
-- [ ] Moderation yang nyaman dipakai di HP — [#80](https://github.com/ByHandi/tautree/issues/80)
+- [x] Moderation yang nyaman dipakai di HP — [#80](https://github.com/ByHandi/tautree/issues/80)
 
 **[v0.7.0](https://github.com/ByHandi/tautree/milestone/8) — Halaman publik, landing page, dan sign-in**
 

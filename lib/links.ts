@@ -1,4 +1,5 @@
 /** Shared link rules used by the dashboard create/edit actions. */
+import { formatCount } from "./format";
 
 export const TITLE_MAX = 80;
 
@@ -59,6 +60,27 @@ export function splitFeatured<T extends { type: LinkKind; featured: boolean }>(l
   const isHero = (link: T) => link.featured && link.type === "LINK";
   return { heroes: links.filter(isHero), rest: links.filter((link) => !isHero(link)) };
 }
+
+/**
+ * What the dialog says before a link is deleted: which one, and how many clicks go with it. Headers
+ * and embeds can't be clicked, so there's nothing to say about theirs.
+ */
+export function describeLinkDeletion(
+  link: { type: LinkKind; title: string; clicks: number },
+  page = "your page",
+) {
+  const clicks =
+    link.type === "LINK" && link.clicks > 0
+      ? `, along with its ${formatCount(link.clicks, "click")}`
+      : "";
+  return {
+    title: `Delete “${link.title}”?`,
+    description: `It will be permanently deleted from ${page}${clicks}. This can’t be undone.`,
+    confirmLabel: `Delete ${KIND_NAME[link.type]}`,
+  };
+}
+
+const KIND_NAME: Record<LinkKind, string> = { LINK: "link", HEADER: "header", EMBED: "embed" };
 
 export type TitleCheck = { ok: true } | { ok: false; reason: string };
 export type UrlCheck = { ok: true; url: string } | { ok: false; reason: string };

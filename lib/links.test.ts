@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   THUMBNAIL_MAX_CHARS,
   TITLE_MAX,
+  describeLinkDeletion,
   isLinkLive,
   normalizeUrl,
   parseLinkKind,
@@ -210,5 +211,33 @@ describe("splitFeatured", () => {
     const { heroes, rest } = splitFeatured([link("a", "HEADER", true), link("b", "EMBED", true)]);
     expect(heroes).toEqual([]);
     expect(rest).toHaveLength(2);
+  });
+});
+
+describe("describeLinkDeletion", () => {
+  it("names the link and the clicks that go with it", () => {
+    const text = describeLinkDeletion({ type: "LINK", title: "Online store", clicks: 286 });
+    expect(text).toEqual({
+      title: "Delete “Online store”?",
+      description:
+        "It will be permanently deleted from your page, along with its 286 clicks. This can’t be undone.",
+      confirmLabel: "Delete link",
+    });
+  });
+
+  it("leaves the clicks out when there are none, and for headers and embeds", () => {
+    for (const link of [
+      { type: "LINK" as const, title: "New", clicks: 0 },
+      { type: "HEADER" as const, title: "Shop", clicks: 3 },
+      { type: "EMBED" as const, title: "Video", clicks: 3 },
+    ]) {
+      expect(describeLinkDeletion(link).description).not.toContain("click");
+    }
+  });
+
+  it("calls a header a header", () => {
+    expect(describeLinkDeletion({ type: "HEADER", title: "Shop", clicks: 0 }).confirmLabel).toBe(
+      "Delete header",
+    );
   });
 });
