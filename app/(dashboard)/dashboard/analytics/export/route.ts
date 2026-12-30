@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { auth } from "@/auth";
-import { dayKey, resolveRange, toCsv } from "@/lib/analytics";
+import { dayKey, dayKeys, resolveRange, toCsv } from "@/lib/analytics";
 import { db } from "@/lib/db";
 
 type DayCount = { day: Date; count: number };
@@ -41,10 +41,7 @@ export async function GET(req: NextRequest) {
   const views = new Map(viewRows.map((r) => [dayKey(new Date(r.day)), r.count]));
 
   const rows: (string | number)[][] = [["date", "views", "clicks"]];
-  for (let i = 0; i < days; i++) {
-    const d = new Date(since);
-    d.setDate(since.getDate() + i);
-    const key = dayKey(d);
+  for (const key of dayKeys(since, days)) {
     rows.push([key, views.get(key) ?? 0, clicks.get(key) ?? 0]);
   }
 

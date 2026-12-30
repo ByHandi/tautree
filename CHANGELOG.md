@@ -36,6 +36,9 @@ When a milestone is complete, release it (details in
 - New navigation. On phones, the five dashboard pages are tabs at the bottom of the screen instead
   of a hidden menu. The account button opens a menu with the dashboard theme (light, dark, or same
   as the system) and sign out, and Moderation sits in the same layout as the rest of the app.
+- The Analytics page is easier to read. The chart has a scale, dates, and a tooltip that works with
+  the mouse, touch, and the keyboard, and top sources show names instead of addresses, with all
+  addresses of a platform added up (`l.instagram.com` and `instagram.com` are both Instagram).
 
 ### Fixed
 
@@ -43,6 +46,8 @@ When a milestone is complete, release it (details in
   change was saved, but the page didn't show it until you clicked or typed something else.
 - The bars in the "Clicks per day" chart on the Analytics page now match each day's clicks. Every
   day with clicks was drawn as the same thin line.
+- Analytics days no longer shift by one when the server or your browser isn't in UTC. The Docker
+  image runs in UTC, so its charts were right already.
 
 ### Security
 

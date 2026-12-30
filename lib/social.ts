@@ -12,6 +12,7 @@ const HOST_PLATFORM: Record<string, string> = {
   "github.com": "github",
   "x.com": "x",
   "twitter.com": "x",
+  "t.co": "x",
   "instagram.com": "instagram",
   "youtube.com": "youtube",
   "youtu.be": "youtube",
@@ -50,4 +51,31 @@ export function detectPlatform(url: string): string | null {
     if (host === known || host.endsWith(`.${known}`)) return HOST_PLATFORM[known];
   }
   return null;
+}
+
+/** Platform id -> the name people know it by. */
+const PLATFORM_NAME: Record<string, string> = {
+  github: "GitHub",
+  x: "X",
+  instagram: "Instagram",
+  youtube: "YouTube",
+  tiktok: "TikTok",
+  facebook: "Facebook",
+  twitch: "Twitch",
+  discord: "Discord",
+  spotify: "Spotify",
+  threads: "Threads",
+  whatsapp: "WhatsApp",
+  telegram: "Telegram",
+  soundcloud: "SoundCloud",
+  dribbble: "Dribbble",
+  behance: "Behance",
+  medium: "Medium",
+  substack: "Substack",
+};
+
+/** The readable name of the platform a host belongs to, or null when it isn't a known one. */
+export function platformName(host: string): string | null {
+  const platform = detectPlatform(`https://${host}`);
+  return platform ? PLATFORM_NAME[platform] : null;
 }

@@ -104,7 +104,7 @@ export function PreviewLayout({
                     target="_blank"
                     rel="noreferrer"
                     aria-label="Open your page"
-                    className={buttonVariants({ variant: "ghost", size: "icon" })}
+                    className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
                   >
                     <Icon name="external-link" />
                   </a>
