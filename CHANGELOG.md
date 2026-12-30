@@ -23,6 +23,11 @@ When a milestone is complete, release it (details in
   that use a preset change color after you upgrade**, Sunset, Ocean, and Forest the most: Sunset and
   Ocean now have dark text, and all three have light, solid buttons. Saved custom colors stay the
   same.
+- The theme of a public page fills the whole window on wide screens, not only the middle column.
+  Header labels are larger and no longer in capitals, long link titles wrap instead of being cut
+  off, and social icons are easier to tap and have names for screen readers.
+- Sharing a page opens as a sheet from the bottom on phones, with a larger QR code and the full
+  address.
 
 ## [0.6.0] - 2026-12-30
 

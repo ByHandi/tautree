@@ -48,6 +48,7 @@ const ICONS: Record<string, Brand> = {
 /**
  * Brand icon for a link's destination. Renders a simple-icons glyph in the
  * current text color, falling back to a generic globe for unrecognized hosts.
+ * Decorative: whatever shows it also names the link.
  * Server component — emits inline SVG with no client JS.
  */
 export function SocialIcon({ url, className }: { url: string; className?: string }) {
@@ -59,13 +60,7 @@ export function SocialIcon({ url, className }: { url: string; className?: string
   }
 
   return (
-    <svg
-      role="img"
-      aria-label={brand.title}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={cn(className)}
-    >
+    <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className={cn(className)}>
       <path d={brand.path} />
     </svg>
   );

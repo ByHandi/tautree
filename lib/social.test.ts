@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { detectPlatform } from "./social";
+import { detectPlatform, socialLabel } from "./social";
 
 describe("detectPlatform", () => {
   it("matches known platforms by host", () => {
@@ -31,5 +31,17 @@ describe("detectPlatform", () => {
   it("does not match a host that merely contains a known name", () => {
     // endsWith(".github.com") guards against "mygithub.com" false positives.
     expect(detectPlatform("https://mygithub.com")).toBeNull();
+  });
+});
+
+describe("socialLabel", () => {
+  it("is the platform's name when there is one", () => {
+    expect(socialLabel("https://www.instagram.com/handi")).toBe("Instagram");
+    expect(socialLabel("https://youtu.be/abc")).toBe("YouTube");
+  });
+
+  it("is the host for other sites, so every icon has a name", () => {
+    expect(socialLabel("https://www.example.com/me")).toBe("example.com");
+    expect(socialLabel("not a url")).toBe("Link");
   });
 });

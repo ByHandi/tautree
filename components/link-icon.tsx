@@ -13,9 +13,5 @@ export function LinkIcon({ link: { type, url }, className }: LinkIconProps) {
   if (type === "HEADER") return <Icon name="heading" className={className} aria-hidden />;
   if (type === "EMBED") return <Icon name="play" className={className} aria-hidden />;
   if (!url || !detectPlatform(url)) return <Icon name="link" className={className} aria-hidden />;
-  return (
-    <span aria-hidden className="contents">
-      <SocialIcon url={url} className={className} />
-    </span>
-  );
+  return <SocialIcon url={url} className={className} />;
 }

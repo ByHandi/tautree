@@ -1,22 +1,22 @@
 "use client";
 
-import { useState } from "react";
-
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import Icon from "@/components/ui/icon";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogBody,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from "@/components/ui/responsive-dialog";
 import { useSharePage } from "@/hooks/use-share-page";
 
 /**
- * Share a public page, opened by the button passed as `children`. Lets people copy the
- * link, use the native share sheet (mobile), or scan the QR. The QR is fetched
+ * Share a public page, opened by the button passed as `children`: a bottom sheet on phones, a dialog
+ * on desktop. Lets people copy the link, use the native share sheet (mobile), or scan the QR. The QR is fetched
  * from `/api/qr/<username>` only when the dialog opens, so it never weighs down
  * the initial page load.
  */
@@ -29,49 +29,51 @@ export function ShareDialog({
   username: string;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
-
-  const { copy, share } = useSharePage({ url, username });
+  const { copied, copy, share } = useSharePage({ url, username, inline: true });
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+    <ResponsiveDialog>
+      <ResponsiveDialogTrigger asChild>{children}</ResponsiveDialogTrigger>
 
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>Share this page</DialogTitle>
-          <DialogDescription>Copy the link, share it, or scan the QR code.</DialogDescription>
-        </DialogHeader>
+      <ResponsiveDialogContent className="md:max-w-sm">
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>Share this page</ResponsiveDialogTitle>
+          <ResponsiveDialogDescription>
+            Scan the code, or send the link to someone.
+          </ResponsiveDialogDescription>
+        </ResponsiveDialogHeader>
 
-        <div className="flex flex-col items-center gap-4">
-          <span className="rounded-xl border bg-white p-3">
+        <ResponsiveDialogBody className="items-center">
+          <span className="rounded-lg border bg-white p-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/api/qr/${encodeURIComponent(username)}`}
               alt={`QR code for ${url}`}
-              width={176}
-              height={176}
-              className="size-44"
+              width={512}
+              height={512}
+              className="size-60"
             />
           </span>
+          <p className="max-w-full text-center font-medium wrap-anywhere">
+            {url.replace(/^https?:\/\//, "")}
+          </p>
+        </ResponsiveDialogBody>
 
-          <div className="flex w-full items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
-            <span className="min-w-0 flex-1 truncate text-muted-foreground">{url}</span>
-          </div>
-
-          <div className="grid w-full grid-cols-2 gap-2">
-            <Button type="button" variant="outline" onClick={copy}>
-              <Icon name="copy" />
-              Copy link
-            </Button>
-            <Button type="button" onClick={share}>
-              <Icon name="share-2" />
-              Share
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+        <ResponsiveDialogFooter className="md:grid md:auto-cols-fr md:grid-flow-col">
+          <Button type="button" variant="outline" onClick={copy}>
+            <Icon name={copied ? "check" : "copy"} />
+            {copied ? "Link copied" : "Copy link"}
+          </Button>
+          <Button type="button" onClick={share}>
+            <Icon name="share-2" />
+            Share
+          </Button>
+        </ResponsiveDialogFooter>
+        <span role="status" className="sr-only">
+          {copied && "Link copied"}
+        </span>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }
 
@@ -90,7 +92,7 @@ export function ShareButton({
       <button
         type="button"
         aria-label="Share this page"
-        className="absolute right-5 top-5 flex size-9 items-center justify-center rounded-full transition-opacity hover:opacity-70"
+        className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full transition-opacity outline-none [&_svg]:pointer-events-none hover:opacity-70 focus-visible:outline-2 focus-visible:outline-ring"
         style={{ color }}
       >
         <Icon name="share-2" className="size-5" />
