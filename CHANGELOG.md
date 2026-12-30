@@ -45,9 +45,12 @@ When a milestone is complete, release it (details in
 - The Links page shows which links belong to which header, with an icon for every link and a clear
   label for its status. Scheduled links say when they go live, "Add header" is one click, and on
   phones editing and deleting moved to a menu.
+- Adding and editing links opens as a sheet from the bottom on phones, with its buttons always in
+  reach. Deleting a link says which one and how many clicks go with it.
 
 ### Fixed
 
+- The link form keeps what you typed when it can't be saved.
 - Saving, adding, or deleting something no longer sometimes gets stuck on the loading spinner. The
   change was saved, but the page didn't show it until you clicked or typed something else.
 - The bars in the "Clicks per day" chart on the Analytics page now match each day's clicks. Every
