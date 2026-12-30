@@ -120,7 +120,7 @@ function InputRadioGroup(props: InputRadioGroupProps) {
       </RadioGroup>
 
       {errorMessage && (
-        <FieldError id={errorId} className={cn("text-xs", classNames?.error)}>
+        <FieldError id={errorId} className={cn("text-small", classNames?.error)}>
           {errorMessage}
         </FieldError>
       )}

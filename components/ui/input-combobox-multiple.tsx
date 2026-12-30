@@ -101,7 +101,7 @@ function InputComboboxMultiple(props: InputComboboxMultipleProps) {
   );
 
   return (
-    <Field className={cn("gap-1", [className, classNames?.base])}>
+    <Field className={cn("gap-1.5", [className, classNames?.base])}>
       {label && (
         <FieldLabel htmlFor={inputId} isRequired={required} className={classNames?.label}>
           {label}
@@ -172,7 +172,7 @@ function InputComboboxMultiple(props: InputComboboxMultipleProps) {
       )}
 
       {errorMessage && (
-        <FieldError id={errorId} className="text-xs">
+        <FieldError id={errorId} className="text-small">
           {errorMessage}
         </FieldError>
       )}

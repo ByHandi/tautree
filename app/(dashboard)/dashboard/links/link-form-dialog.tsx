@@ -16,9 +16,9 @@ import {
 } from "@/components/ui/dialog";
 import Icon from "@/components/ui/icon";
 import InputText from "@/components/ui/input-text";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Spinner } from "@/components/ui/spinner";
 import { type LinkKind, THUMBNAIL_MAX_CHARS, TITLE_MAX } from "@/lib/links";
-import { cn } from "@/lib/utils";
 
 type EditableLink = {
   id: string;
@@ -124,31 +124,6 @@ const KIND_OPTIONS = [
   { value: "HEADER", label: "Header", icon: "heading" },
   { value: "EMBED", label: "Embed", icon: "play" },
 ] as const;
-
-/** Segmented Link / Header / Embed switch. */
-function KindPicker({ kind, onChange }: { kind: LinkKind; onChange: (kind: LinkKind) => void }) {
-  return (
-    <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1" role="group">
-      {KIND_OPTIONS.map((opt) => (
-        <button
-          key={opt.value}
-          type="button"
-          onClick={() => onChange(opt.value)}
-          aria-pressed={kind === opt.value}
-          className={cn(
-            "flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-            kind === opt.value
-              ? "bg-background text-foreground shadow-xs"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          <Icon name={opt.icon} className="size-4" />
-          {opt.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 /** Destination URL; embeds get provider-specific hints. */
 function UrlField({ isEmbed, defaultValue }: { isEmbed: boolean; defaultValue: string }) {
@@ -369,7 +344,12 @@ export function LinkFormDialog({
           {isEdit && <input type="hidden" name="id" value={link.id} />}
           <input type="hidden" name="type" value={kind} />
 
-          <KindPicker kind={kind} onChange={setKind} />
+          <SegmentedControl
+            aria-label="Type"
+            options={KIND_OPTIONS}
+            value={kind}
+            onChange={setKind}
+          />
 
           <InputText
             name="title"

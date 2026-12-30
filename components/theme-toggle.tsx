@@ -1,10 +1,10 @@
 "use client";
 
-import { MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import Icon from "@/components/ui/icon";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 
 /** Shared toggle logic with an SSR-safe mounted guard. */
@@ -37,7 +37,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       className={className}
     >
       {/* Render a stable icon before mount to avoid a hydration mismatch. */}
-      {mounted && isDark ? <MoonIcon /> : <SunIcon />}
+      <Icon name={mounted && isDark ? "moon" : "sun"} />
     </Button>
   );
 }
@@ -48,7 +48,7 @@ export function SidebarThemeToggle() {
 
   return (
     <SidebarMenuButton type="button" onClick={toggle} tooltip={label}>
-      {mounted && isDark ? <MoonIcon /> : <SunIcon />}
+      <Icon name={mounted && isDark ? "moon" : "sun"} />
       <span>{label}</span>
     </SidebarMenuButton>
   );

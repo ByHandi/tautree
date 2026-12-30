@@ -4,11 +4,18 @@ import { format } from "date-fns";
 
 import { auth } from "@/auth";
 import { AnalyticsRangePicker } from "@/components/analytics-range-picker";
+import { BarRow } from "@/components/ui/bar-row";
 import { buttonVariants } from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
+import { SectionCard } from "@/components/ui/section-card";
+import { StatGroup } from "@/components/ui/stat-group";
 import { dayKey, resolveRange } from "@/lib/analytics";
 import { db } from "@/lib/db";
 import { cn } from "@/lib/utils";
+
+function EmptyNote({ children }: { children: React.ReactNode }) {
+  return <p className="py-6 text-center text-body text-muted-foreground">{children}</p>;
+}
 
 export default async function AnalyticsPage({
   searchParams,
@@ -104,24 +111,11 @@ export default async function AnalyticsPage({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
-            <span className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Icon name={stat.icon} className="size-4" />
-              {stat.label}
-            </span>
-            <span className="text-3xl font-semibold tracking-tight">{stat.value}</span>
-          </div>
-        ))}
-      </div>
+      <StatGroup stats={stats} />
 
-      <section className="flex flex-col gap-4 rounded-lg border bg-card p-5">
-        <h2 className="text-sm font-medium">Clicks per day</h2>
+      <SectionCard title="Clicks per day">
         {windowClicks === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">
-            No clicks in this period yet.
-          </p>
+          <EmptyNote>No clicks in this period yet.</EmptyNote>
         ) : (
           <div className="flex h-40 items-end">
             {series.map((s) => (
@@ -131,7 +125,7 @@ export default async function AnalyticsPage({
                 title={`${s.date.toLocaleDateString("en-US", { day: "numeric", month: "short" })}: ${s.count} clicks`}
               >
                 <div
-                  className="w-4/5 rounded-sm bg-primary/80 transition-colors group-hover:bg-primary"
+                  className="w-4/5 rounded-sm bg-brand/80 transition-colors group-hover:bg-brand"
                   style={{
                     height: `${(s.count / maxCount) * 100}%`,
                     minHeight: s.count > 0 ? 2 : 0,
@@ -141,89 +135,57 @@ export default async function AnalyticsPage({
             ))}
           </div>
         )}
-      </section>
+      </SectionCard>
 
       <div className="grid gap-6 sm:grid-cols-2">
-        <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-          <h2 className="text-sm font-medium">Top sources</h2>
+        <SectionCard title="Top sources">
           {sources.length === 0 ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">No views yet.</p>
+            <EmptyNote>No views yet.</EmptyNote>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-4">
               {sources.map((s) => (
-                <li key={s.label} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="truncate">{s.label}</span>
-                    <span className="shrink-0 font-medium tabular-nums">{s.count}</span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${(s.count / maxSource) * 100}%` }}
-                    />
-                  </div>
-                </li>
+                <BarRow key={s.label} label={s.label} value={s.count} share={s.count / maxSource} />
               ))}
             </ul>
           )}
-        </section>
+        </SectionCard>
 
-        <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-          <h2 className="text-sm font-medium">Devices</h2>
+        <SectionCard title="Devices">
           {totalViews === 0 ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">No views yet.</p>
+            <EmptyNote>No views yet.</EmptyNote>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-4">
               {devices.map((d) => (
-                <li key={d.key} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="flex items-center gap-2">
-                      <Icon name={d.icon} className="size-4 text-muted-foreground" />
-                      {d.label}
-                    </span>
-                    <span className="shrink-0 font-medium tabular-nums">
-                      {Math.round((d.count / totalViews) * 100)}%
-                    </span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${(d.count / totalViews) * 100}%` }}
-                    />
-                  </div>
-                </li>
+                <BarRow
+                  key={d.key}
+                  label={d.label}
+                  icon={d.icon}
+                  value={`${Math.round((d.count / totalViews) * 100)}%`}
+                  share={d.count / totalViews}
+                />
               ))}
             </ul>
           )}
-        </section>
+        </SectionCard>
       </div>
 
-      <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-        <h2 className="text-sm font-medium">Clicks per link</h2>
+      <SectionCard title="Clicks per link">
         {links.length === 0 ? (
-          <p className="py-4 text-center text-sm text-muted-foreground">No links yet.</p>
+          <EmptyNote>No links yet.</EmptyNote>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-4">
             {links.map((link) => (
-              <li key={link.id} className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className={cn("truncate", !link.isActive && "text-muted-foreground")}>
-                    {link.title}
-                    {!link.isActive && " (inactive)"}
-                  </span>
-                  <span className="shrink-0 font-medium tabular-nums">{link.clicks}</span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${(link.clicks / maxLinkClicks) * 100}%` }}
-                  />
-                </div>
-              </li>
+              <BarRow
+                key={link.id}
+                label={link.isActive ? link.title : `${link.title} (inactive)`}
+                value={link.clicks}
+                share={link.clicks / maxLinkClicks}
+                muted={!link.isActive}
+              />
             ))}
           </ul>
         )}
-      </section>
+      </SectionCard>
     </div>
   );
 }

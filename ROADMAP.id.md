@@ -136,7 +136,7 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 
 - [x] Bar harian di Analytics digambar proporsional dengan jumlah klik — [#69](https://github.com/ByHandi/tautree/issues/69)
 - [x] Design token dan font Onest: `--brand`, `--raised`, `--warning`, dkk. untuk light dan dark, teks 4.5:1 dan outline 3:1 — [#70](https://github.com/ByHandi/tautree/issues/70)
-- [ ] Komponen UI bersama: badge, segmented control, section card, stat group, bar row, dialog responsif — [#71](https://github.com/ByHandi/tautree/issues/71)
+- [x] Komponen UI bersama: badge, segmented control, section card, stat group, bar row, dialog responsif — [#71](https://github.com/ByHandi/tautree/issues/71)
 - [ ] App shell dengan menu akun dan tab bar mobile, dipakai bareng dashboard dan Moderation — [#72](https://github.com/ByHandi/tautree/issues/72)
 - [ ] Live preview halaman di dashboard, tanpa menghitung view atau klik — [#73](https://github.com/ByHandi/tautree/issues/73)
 - [ ] Halaman Links yang dikelompokkan per header — [#74](https://github.com/ByHandi/tautree/issues/74)

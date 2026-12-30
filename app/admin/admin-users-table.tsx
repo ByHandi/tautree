@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { deleteUser, setSuspended } from "./actions";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,7 +19,6 @@ import {
 } from "@/components/ui/dialog";
 import Icon from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
-import { cn } from "@/lib/utils";
 
 export type AdminUserRow = {
   id: string;
@@ -112,11 +112,7 @@ export function AdminUsersTable({ rows, query }: { rows: AdminUserRow[]; query: 
                             no username
                           </Link>
                         )}
-                        {u.role === "ADMIN" && (
-                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary uppercase">
-                            Admin
-                          </span>
-                        )}
+                        {u.role === "ADMIN" && <Badge>Admin</Badge>}
                       </span>
                       <span className="text-xs text-muted-foreground">{u.email}</span>
                     </div>
@@ -124,22 +120,9 @@ export function AdminUsersTable({ rows, query }: { rows: AdminUserRow[]; query: 
                   <td className="px-3 py-2 tabular-nums">{u.linkCount}</td>
                   <td className="px-3 py-2 tabular-nums">{u.clicks}</td>
                   <td className="px-3 py-2">
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
-                        u.suspended
-                          ? "bg-destructive/10 text-destructive"
-                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "size-1.5 rounded-full",
-                          u.suspended ? "bg-destructive" : "bg-emerald-500",
-                        )}
-                      />
+                    <Badge tone={u.suspended ? "danger" : "brand"}>
                       {u.suspended ? "Suspended" : "Active"}
-                    </span>
+                    </Badge>
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex items-center justify-end gap-1">
