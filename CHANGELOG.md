@@ -39,6 +39,9 @@ When a milestone is complete, release it (details in
 - The Analytics page is easier to read. The chart has a scale, dates, and a tooltip that works with
   the mouse, touch, and the keyboard, and top sources show names instead of addresses, with all
   addresses of a platform added up (`l.instagram.com` and `instagram.com` are both Instagram).
+- Moderation works on phones: users are listed without scrolling sideways, with their actions in a
+  menu. A user's page can suspend and delete the account, and every confirmation names what will be
+  deleted.
 
 ### Fixed
 

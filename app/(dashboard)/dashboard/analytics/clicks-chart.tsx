@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { axisSteps, labelPositions } from "@/lib/analytics";
+import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Day = { day: string; count: number };
@@ -14,10 +15,6 @@ const MAX_DATE_LABELS = 7;
 /** Days are UTC days, so they're formatted in UTC too. */
 function formatDay(day: string, options: Intl.DateTimeFormatOptions) {
   return new Date(day).toLocaleDateString("en-US", { timeZone: "UTC", ...options });
-}
-
-function formatClicks(count: number) {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? "click" : "clicks"}`;
 }
 
 /** Where the keyboard moves to from the current day, or null for keys the chart doesn't use. */
@@ -82,7 +79,7 @@ export function ClicksChart({ data }: { data: Day[] }) {
   const top = steps[steps.length - 1];
   const spansYears = data[0].day.slice(0, 4) !== data[last].day.slice(0, 4);
   const describe = ({ day, count }: Day) => ({
-    clicks: formatClicks(count),
+    clicks: formatCount(count, "click"),
     date: formatDay(day, {
       weekday: "short",
       month: "short",

@@ -44,6 +44,28 @@ function useVisibleViewport() {
 }
 
 /**
+ * What to focus once the dialog closes: whatever had focus when it opened. Radix only does this for
+ * dialogs with a trigger, not for ones opened from code. A menu item is gone by then, so its menu's
+ * button takes its place.
+ */
+function useReturnFocus() {
+  const target = React.useRef<HTMLElement | null>(null);
+
+  return {
+    onOpenAutoFocus: () => {
+      const active = document.activeElement as HTMLElement | null;
+      const menuButtonId = active?.closest("[role=menu]")?.getAttribute("aria-labelledby");
+      target.current = menuButtonId ? document.getElementById(menuButtonId) : active;
+    },
+    onCloseAutoFocus: (event: Event) => {
+      if (!target.current?.isConnected) return;
+      event.preventDefault();
+      target.current.focus();
+    },
+  };
+}
+
+/**
  * A centered dialog on desktop, a bottom sheet on mobile. It's one dialog that CSS moves, not
  * two components to switch between, so rotating a phone doesn't lose what was typed.
  */
@@ -53,6 +75,7 @@ function ResponsiveDialogContent({
   ...props
 }: React.ComponentProps<typeof DialogContent>) {
   const viewportStyle = useVisibleViewport();
+  const returnFocus = useReturnFocus();
 
   return (
     <DialogContent
@@ -63,6 +86,7 @@ function ResponsiveDialogContent({
         className,
       )}
       style={{ ...viewportStyle, ...style }}
+      {...returnFocus}
       {...props}
     />
   );

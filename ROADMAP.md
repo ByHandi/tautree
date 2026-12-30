@@ -145,7 +145,7 @@ ProfileView → id, userId, device, referrer?, createdAt    # privacy-friendly v
 - [x] Analytics: chart with a scale and tooltips, readable source names — [#77](https://github.com/ByHandi/tautree/issues/77)
 - [ ] Appearance: every choice shows in the live preview before saving — [#78](https://github.com/ByHandi/tautree/issues/78)
 - [ ] Settings: clearly separated sections — [#79](https://github.com/ByHandi/tautree/issues/79)
-- [ ] Moderation that works on a phone — [#80](https://github.com/ByHandi/tautree/issues/80)
+- [x] Moderation that works on a phone — [#80](https://github.com/ByHandi/tautree/issues/80)
 
 **[v0.7.0](https://github.com/ByHandi/tautree/milestone/8) — Public page, landing page, and sign-in**
 
