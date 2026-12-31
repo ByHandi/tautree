@@ -43,6 +43,12 @@ describe("linkButtonAppearance", () => {
     expect(linkButtonAppearance(theme, "square", "solid").borderRadius).toBe("0.25rem");
   });
 
+  it("gives embeds the same corners, but never a full pill", () => {
+    expect(linkButtonAppearance(theme, "rounded", "solid").embedRadius).toBe("0.75rem");
+    expect(linkButtonAppearance(theme, "square", "solid").embedRadius).toBe("0.25rem");
+    expect(linkButtonAppearance(theme, "pill", "solid").embedRadius).toBe("1.75rem");
+  });
+
   it("solid uses the card colors, border, and shadow", () => {
     const a = linkButtonAppearance(theme, "rounded", "solid");
     expect(a).toMatchObject({

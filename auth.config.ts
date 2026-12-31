@@ -1,6 +1,8 @@
 import type { NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
 
+import { describeError } from "@/lib/auth-log";
+
 /**
  * Edge-safe Auth.js config.
  *
@@ -22,6 +24,10 @@ export default {
   // the AUTH_TRUST_HOST env var.
   trustHost: true,
   session: { strategy: "jwt" },
+  // Errors only; warnings and debug output keep Auth.js' own logger.
+  logger: {
+    error: (error) => console.error(`[auth][error] ${describeError(error)}`),
+  },
   pages: {
     signIn: "/login",
     verifyRequest: "/login/check",

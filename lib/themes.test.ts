@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { BUTTON_FILLS, linkButtonAppearance } from "./button-style";
 import {
   CUSTOM_THEME_ID,
   DEFAULT_CUSTOM_PALETTE,
   DEFAULT_THEME,
   THEMES,
+  THEME_LIST,
   getTheme,
   isHexColor,
   isPresetThemeId,
@@ -96,5 +98,43 @@ describe("theme id guards", () => {
   it("isPresetThemeId rejects custom", () => {
     expect(isPresetThemeId("ocean")).toBe(true);
     expect(isPresetThemeId(CUSTOM_THEME_ID)).toBe(false);
+  });
+});
+
+/** WCAG relative luminance of a 6-digit hex color. */
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** The page color, or both ends of its gradient. */
+const pageColors = (page: string) => page.match(/#[0-9a-f]{6}/gi) ?? [];
+
+describe.each(THEME_LIST)("$label theme", (theme) => {
+  const pages = pageColors(theme.page);
+
+  it("has a page color to measure, two for a gradient", () => {
+    expect(pages).toHaveLength(theme.page.includes("gradient") ? 2 : 1);
+  });
+
+  it("has readable text and muted text on the page", () => {
+    for (const page of pages) {
+      expect(contrast(theme.text, page)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(theme.muted, page)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(BUTTON_FILLS)("has readable button text with the $label fill", ({ value }) => {
+    const { background, color } = linkButtonAppearance(theme, "rounded", value);
+    for (const surface of background === "transparent" ? pages : [background]) {
+      expect(contrast(color, surface)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

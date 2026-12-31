@@ -1,13 +1,38 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-/** Copy a public page's address, or hand it to the phone's share sheet where there is one. */
-export function useSharePage({ url, username }: { url: string; username: string }) {
+/** How long `copied` stays true. */
+const COPIED_MS = 2000;
+
+/**
+ * Copy a public page's address, or hand it to the phone's share sheet where there is one. With
+ * `inline`, the caller shows `copied` itself instead of a notification, which would cover the
+ * buttons of a bottom sheet.
+ */
+export function useSharePage({
+  url,
+  username,
+  inline = false,
+}: {
+  url: string;
+  username: string;
+  inline?: boolean;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
-      toast.success("Link copied");
+      setCopied(true);
+      if (!inline) toast.success("Link copied");
     } catch {
       toast.error("Couldn't copy the link");
     }
@@ -25,5 +50,5 @@ export function useSharePage({ url, username }: { url: string; username: string 
     }
   }
 
-  return { copy, share };
+  return { copied, copy, share };
 }

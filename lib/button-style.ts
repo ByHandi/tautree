@@ -37,12 +37,20 @@ const RADIUS: Record<ButtonShape, string> = {
   square: "0.25rem",
 };
 
+/**
+ * Corners for embeds. A pill's radius is half its height, about 28px for a link button; on something
+ * as tall as a video the same CSS value would cut into the picture.
+ */
+const EMBED_RADIUS: Record<ButtonShape, string> = { ...RADIUS, pill: "1.75rem" };
+
 export type ButtonAppearance = {
   background: string;
   color: string;
   borderColor: string;
   borderWidth: string;
   borderRadius: string;
+  /** The same corners, for a video or player between the buttons. */
+  embedRadius: string;
   /** Whether the button should carry the resting/hover shadow. */
   shadow: boolean;
 };
@@ -53,7 +61,7 @@ export function linkButtonAppearance(
   shape: ButtonShape,
   fill: ButtonFill,
 ): ButtonAppearance {
-  const borderRadius = RADIUS[shape];
+  const corners = { borderRadius: RADIUS[shape], embedRadius: EMBED_RADIUS[shape] };
   switch (fill) {
     case "outline":
       return {
@@ -61,7 +69,7 @@ export function linkButtonAppearance(
         color: theme.text,
         borderColor: theme.text,
         borderWidth: "1.5px",
-        borderRadius,
+        ...corners,
         shadow: false,
       };
     case "soft":
@@ -70,7 +78,7 @@ export function linkButtonAppearance(
         color: theme.cardText,
         borderColor: "transparent",
         borderWidth: "0",
-        borderRadius,
+        ...corners,
         shadow: false,
       };
     case "solid":
@@ -80,7 +88,7 @@ export function linkButtonAppearance(
         color: theme.cardText,
         borderColor: theme.cardBorder,
         borderWidth: "1px",
-        borderRadius,
+        ...corners,
         shadow: true,
       };
   }

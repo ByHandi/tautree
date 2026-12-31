@@ -82,7 +82,7 @@ function ResponsiveDialogContent({
     <DialogContent
       className={cn(
         "flex max-h-[calc(var(--visible-height,100dvh)-2rem)] flex-col gap-5",
-        "max-md:top-auto max-md:bottom-[var(--visible-bottom,0px)] max-md:left-0 max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:p-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]",
+        "max-md:top-auto max-md:bottom-[var(--visible-bottom,0px)] max-md:left-0 max-md:w-full max-md:max-w-none sm:max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:p-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]",
         "max-md:data-open:slide-in-from-bottom-10 max-md:data-open:zoom-in-100 max-md:data-closed:slide-out-to-bottom-10 max-md:data-closed:zoom-out-100",
         className,
       )}

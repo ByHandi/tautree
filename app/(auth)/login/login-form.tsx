@@ -1,15 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { signInWithEmail, signInWithGoogle } from "./actions";
 
 import { Button } from "@/components/ui/button";
-import Icon from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
+import InputText from "@/components/ui/input-text";
 import { Spinner } from "@/components/ui/spinner";
-import { useWakePending } from "@/hooks/use-wake-pending";
+import { useFormAction } from "@/hooks/use-form-action";
 
 function GoogleIcon() {
   return (
@@ -45,21 +43,16 @@ function GoogleButton() {
 }
 
 export function LoginForm({ error }: { error?: boolean }) {
-  const [state, formAction, isPending] = useActionState(signInWithEmail, undefined);
-  useWakePending(isPending);
+  const [state, handleSubmit, isPending] = useFormAction(signInWithEmail);
 
   return (
-    <div className="flex w-full flex-col gap-5">
-      <div className="flex flex-col gap-1 text-center">
-        <h1 className="text-xl font-semibold tracking-tight">Sign in to Tautree</h1>
-        <p className="text-sm text-muted-foreground">
-          Use Google or send a sign-in link to your email.
-        </p>
-      </div>
-
+    <div className="flex w-full flex-col gap-6">
       {error && (
-        <p className="rounded-md bg-destructive/10 px-3 py-2 text-center text-sm text-destructive">
-          Something went wrong signing in. Please try again.
+        <p
+          role="alert"
+          className="rounded-md bg-destructive-soft px-3 py-2 text-center text-sm text-destructive"
+        >
+          Signing in didn’t work. Please try again.
         </p>
       )}
 
@@ -67,24 +60,24 @@ export function LoginForm({ error }: { error?: boolean }) {
         <GoogleButton />
       </form>
 
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+      <div className="flex items-center gap-3 text-small text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
         or
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <form action={formAction} className="flex flex-col gap-2">
-        <Input
+      {/* Our own message instead of the browser's, so it looks and reads the same everywhere. */}
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <InputText
           type="email"
           name="email"
-          placeholder="you@email.com"
+          label="Email"
+          placeholder="you@example.com"
           autoComplete="email"
-          required
-          disabled={isPending}
+          errorMessage={isPending ? undefined : state?.error}
         />
-        {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
         <Button type="submit" className="w-full" disabled={isPending}>
-          {isPending ? <Spinner /> : <Icon name="mail" />}
+          {isPending && <Spinner />}
           Send sign-in link
         </Button>
       </form>

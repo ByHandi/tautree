@@ -4,6 +4,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useSyncExternalStore } from "react";
 
+import { Branch } from "@/components/branch";
 import { LinkIcon } from "@/components/link-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -187,16 +188,6 @@ export function HeaderRow({ linkCount, ...props }: RowProps & { linkCount: numbe
         <RowControls {...props} />
       </div>
     </li>
-  );
-}
-
-/** The line from the header above, curving off to one link like the branches in the logo. */
-function Branch({ isLast }: { isLast: boolean }) {
-  return (
-    <span aria-hidden>
-      <span className="absolute top-0 left-2 h-[calc(50%+0.25rem)] w-5 rounded-bl-2xl border-b-2 border-l-2 border-input" />
-      {!isLast && <span className="absolute inset-y-0 left-2 border-l-2 border-input" />}
-    </span>
   );
 }
 
