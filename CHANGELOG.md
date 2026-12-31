@@ -17,6 +17,15 @@ When a milestone is complete, release it (details in
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-31
+
+The rest of the redesign: public pages, the share sheet, the landing page, sign-in, and onboarding
+now match the dashboard from 0.6.0, and the preset themes have readable colors.
+
+Upgrading: rebuild the image and redeploy. There are no database migrations, new environment
+variables, or Docker Compose changes. Public pages that use a preset theme change color, so tell
+the people on your instance if that matters to them.
+
 ### Changed
 
 - New colors for the preset page themes, so text and buttons are readable in all of them. **Pages
@@ -28,10 +37,10 @@ When a milestone is complete, release it (details in
   off, and social icons are easier to tap and have names for screen readers.
 - Sharing a page opens as a sheet from the bottom on phones, with a larger QR code and the full
   address.
-- A new landing page that shows what you get: sample pages in different themes, a group of links, and
-  a clicks chart, all drawn with your instance's own address.
+- A new landing page that shows what you get: sample pages in different themes, a group of links,
+  and a clicks chart, all drawn with your instance's own address.
 - Sign-in, onboarding, and the not-found and error pages share one simple layout. The email and
-  username fields have labels, their errors are read out by screen readers, and a rejected email
+  username fields have labels, their errors are read out by screen readers, and an invalid email
   address stays in its field. Onboarding now says that the username can't be changed later; it used
   to say the opposite.
 - New screenshots in the README, including a public page and the dashboard on a phone.
@@ -213,7 +222,8 @@ public page (`your-domain.com/username`) managed from a personal dashboard.
 - URL validation for links and hex-only validation for custom theme colors; thumbnails reject SVG
   and non-image data.
 
-[Unreleased]: https://github.com/ByHandi/tautree/compare/v0.6.0...dev
+[Unreleased]: https://github.com/ByHandi/tautree/compare/v0.7.0...dev
+[0.7.0]: https://github.com/ByHandi/tautree/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/ByHandi/tautree/compare/v0.3.1...v0.6.0
 [0.3.1]: https://github.com/ByHandi/tautree/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ByHandi/tautree/compare/v0.2.0...v0.3.0
